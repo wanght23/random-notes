@@ -1,0 +1,4 @@
+# 证书、打包产物与含密码的临时配置不入库
+certs/
+dist/
+pack-ios.json

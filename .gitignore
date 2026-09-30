@@ -1,0 +1,11 @@
+# 构建产物与本地产物
+unpackage/
+.tmp-test/
+.hbuilderx/
+
+# 证书与密钥（绝不入库）
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+tools/ios-pack/pack-ios.json

@@ -1,0 +1,11 @@
+{
+    "_说明": "Android 云打包配置（build-apk.sh 使用）。packagename 必须保持 uni.app.UNI6046343 不变，否则手机上是新应用、旧数据不跟随；androidpacktype=3 为 DCloud 云端证书（与历史安装包一致，覆盖安装可保留数据）；如需公共测试证书改为 1。",
+    "project": "suishouji-uniapp",
+    "platform": "android",
+    "iscustom": false,
+    "safemode": false,
+    "android": {
+        "packagename": "uni.app.UNI6046343",
+        "androidpacktype": "3"
+    }
+}

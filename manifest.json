@@ -1,0 +1,86 @@
+{
+    "name" : "随手记",
+    "appid" : "__UNI__6046343",
+    "vueVersion" : "3",
+    "description" : "全家共同记账 · 本地账本",
+    "versionName" : "1.0.1",
+    "versionCode" : "101",
+    "transformPx" : false,
+    "app-plus" : {
+        "usingComponents" : true,
+        "nvueStyleCompiler" : "uni-app",
+        "compilerVersion" : 3,
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        "modules" : {
+            "Share" : {},
+            "Barcode" : {}
+        },
+        "distribute" : {
+            "android" : {
+                "permissions" : [
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>"
+                ],
+                "schemes" : "suishouji"
+            },
+            "ios" : {
+                "dSYMs" : false
+            },
+            "sdkConfigs" : {},
+            "icons" : [
+                {
+                    "screenshots" : [],
+                    "icon" : {
+                        "android" : {
+                            "hdpi" : "unpackage/res/icons/android/72x72.png",
+                            "xhdpi" : "unpackage/res/icons/android/96x96.png",
+                            "xxhdpi" : "unpackage/res/icons/android/144x144.png",
+                            "xxxhdpi" : "unpackage/res/icons/android/192x192.png"
+                        },
+                        "ios" : {
+                            "appstore" : "unpackage/res/icons/ios/appstore.png",
+                            "iphone" : {
+                                "app@2x" : "unpackage/res/icons/ios/120x120.png",
+                                "app@3x" : "unpackage/res/icons/ios/180x180.png",
+                                "spotlight@2x" : "unpackage/res/icons/ios/80x80.png",
+                                "spotlight@3x" : "unpackage/res/icons/ios/120x120.png",
+                                "settings@2x" : "unpackage/res/icons/ios/58x58.png",
+                                "settings@3x" : "unpackage/res/icons/ios/87x87.png",
+                                "notification@2x" : "unpackage/res/icons/ios/60x60.png",
+                                "notification@3x" : "unpackage/res/icons/ios/40x40.png"
+                            },
+                            "ipad" : {
+                                "app" : "unpackage/res/icons/ios/76x76.png",
+                                "app@2x" : "unpackage/res/icons/ios/152x152.png",
+                                "notification" : "unpackage/res/icons/ios/20x20.png",
+                                "notification@2x" : "unpackage/res/icons/ios/40x40.png",
+                                "settings" : "unpackage/res/icons/ios/29x29.png",
+                                "settings@2x" : "unpackage/res/icons/ios/58x58.png",
+                                "spotlight" : "unpackage/res/icons/ios/40x40.png",
+                                "spotlight@2x" : "unpackage/res/icons/ios/80x80.png"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "quickapp" : {},
+    "mp-weixin" : {
+        "appid" : "",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+    },
+    "h5" : {
+        "title" : "随手记"
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "_说明": "打包配置模板（仅供参考）。build-ipa.sh 每次运行会按此结构自动生成 pack-ios.json（证书自动转为 Windows 绝对路径、密码从环境变量或安全输入获取，pack-ios.json 含密码已被 .gitignore 排除）。手动打包时可复制本文件改好后执行：cli.exe pack --config <本文件Windows路径>",
+    "project": "suishouji-uniapp",
+    "platform": "ios",
+    "iscustom": false,
+    "safemode": false,
+    "ios": {
+        "bundle": "com.suishouji.local",
+        "supporteddevice": "iPhone",
+        "isprisonbreak": false,
+        "profile": "C:\\绝对路径\\dev.mobileprovision",
+        "certfile": "C:\\绝对路径\\dev.p12",
+        "certpassword": "你的p12密码"
+    }
+}

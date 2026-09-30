@@ -1,0 +1,93 @@
+{
+    "pages": [
+        {
+            "path": "pages/home/home",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/stats/stats",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/budget/budget",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/accounts/accounts",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/mine/mine",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/bills/bills",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/calendar/calendar",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/profile/profile",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/sync/sync",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        }
+    ],
+    "globalStyle": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "随手记",
+        "navigationBarBackgroundColor": "#F4F6F8",
+        "backgroundColor": "#F4F6F8"
+    },
+    "tabBar": {
+        "color": "#9CA3AF",
+        "selectedColor": "#0D9E6D",
+        "backgroundColor": "#FFFFFF",
+        "borderStyle": "white",
+        "height": "60px",
+        "list": [
+            {
+                "pagePath": "pages/home/home",
+                "text": "首页"
+            },
+            {
+                "pagePath": "pages/stats/stats",
+                "text": "统计"
+            },
+            {
+                "pagePath": "pages/budget/budget",
+                "text": "预算"
+            },
+            {
+                "pagePath": "pages/accounts/accounts",
+                "text": "账户"
+            },
+            {
+                "pagePath": "pages/mine/mine",
+                "text": "我的"
+            }
+        ]
+    }
+}

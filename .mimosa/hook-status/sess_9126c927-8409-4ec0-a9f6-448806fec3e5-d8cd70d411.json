@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "mimosa-hook-status/v1",
+  "recordedAt": "2026-10-02T13:52:39.254Z",
+  "sessionId": "sess_9126c927-8409-4ec0-a9f6-448806fec3e5",
+  "event": "PostToolUse",
+  "toolName": "Write",
+  "file": "common/theme.js",
+  "outcome": "clear",
+  "coverage": "complete",
+  "findingCount": 0,
+  "durationMs": 18,
+  "hostState": "hook_complete",
+  "reportHint": ".mimosa/reports/"
+}

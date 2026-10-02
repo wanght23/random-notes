@@ -39,25 +39,25 @@ function calcStats(entries) {
 // 默认种子数据：家庭成员、分类、账户（与 Expo 版 schema.ts 一致）
 const SEED = {
   families: [
-    { name: "我", relation: "本人", color: "#12B981", isSelf: true },
-    { name: "老婆", relation: "配偶", color: "#EC4899", isSelf: false },
+    { name: "我", relation: "本人", color: "#8A63FF", isSelf: true },
+    { name: "老婆", relation: "配偶", color: "#FF6FB5", isSelf: false },
   ],
   categories: [
     // 支出（默认仅四类）
-    { name: "餐饮", type: "expense", icon: "food", color: "#F59E0B", sortOrder: 1, isCustom: false },
-    { name: "购物", type: "expense", icon: "shopping", color: "#EC4899", sortOrder: 2, isCustom: false },
-    { name: "车辆", type: "expense", icon: "car", color: "#3B82F6", sortOrder: 3, isCustom: false },
-    { name: "其他", type: "expense", icon: "other", color: "#6B7280", sortOrder: 4, isCustom: false },
+    { name: "餐饮", type: "expense", icon: "food", color: "#FFB347", sortOrder: 1, isCustom: false },
+    { name: "购物", type: "expense", icon: "shopping", color: "#FF8FB2", sortOrder: 2, isCustom: false },
+    { name: "车辆", type: "expense", icon: "car", color: "#5B8DEF", sortOrder: 3, isCustom: false },
+    { name: "其他", type: "expense", icon: "other", color: "#8A84A3", sortOrder: 4, isCustom: false },
     // 收入
-    { name: "工资", type: "income", icon: "salary", color: "#10B981", sortOrder: 1, isCustom: false },
-    { name: "奖金", type: "income", icon: "gift", color: "#F59E0B", sortOrder: 2, isCustom: false },
-    { name: "其他收入", type: "income", icon: "other", color: "#6B7280", sortOrder: 3, isCustom: false },
+    { name: "工资", type: "income", icon: "salary", color: "#4ADE80", sortOrder: 1, isCustom: false },
+    { name: "奖金", type: "income", icon: "gift", color: "#FFD166", sortOrder: 2, isCustom: false },
+    { name: "其他收入", type: "income", icon: "other", color: "#8A84A3", sortOrder: 3, isCustom: false },
   ],
   accounts: [
-    { name: "现金", type: "cash", color: "#F59E0B", balance: 0 },
-    { name: "银行卡", type: "bank", color: "#3B82F6", balance: 0 },
-    { name: "微信", type: "wechat", color: "#12B981", balance: 0 },
-    { name: "支付宝", type: "alipay", color: "#1677FF", balance: 0 },
+    { name: "现金", type: "cash", color: "#FFB347", balance: 0 },
+    { name: "银行卡", type: "bank", color: "#5B8DEF", balance: 0 },
+    { name: "微信", type: "wechat", color: "#4ADE80", balance: 0 },
+    { name: "支付宝", type: "alipay", color: "#6BB3FF", balance: 0 },
   ],
 };
 
@@ -69,7 +69,7 @@ export const store = reactive({
   profile: {
     nickname: "小账",
     avatarChar: "账",
-    avatarColor: "#12B981",
+    avatarColor: "#8A63FF",
     defaultFamilyId: 1,
   },
   families: [],
@@ -117,7 +117,7 @@ export const store = reactive({
       this.currentMonth = today().slice(0, 7);
       // 兼容旧数据：补默认 profile
       this.profile = Object.assign(
-        { nickname: "小账", avatarChar: "账", avatarColor: "#12B981", defaultFamilyId: 1 },
+        { nickname: "小账", avatarChar: "账", avatarColor: "#8A63FF", defaultFamilyId: 1 },
         saved.profile || {}
       );
       const me = this.families.find((f) => f.isSelf);
@@ -132,6 +132,16 @@ export const store = reactive({
       if (this.schemaVersion < 2) {
         this.schemaVersion = 2;
         this.migrateDefaultCategories(); // 内部会 save()
+      }
+      // v2 -> v3：多巴胺配色刷新（仅默认分类；用户自建分类与自选颜色不动）
+      if (this.schemaVersion < 3) {
+        const CAT_COLORS = { 餐饮: "#FFB347", 购物: "#FF8FB2", 车辆: "#5B8DEF", 其他: "#8A84A3", 工资: "#4ADE80", 奖金: "#FFD166", 其他收入: "#8A84A3" };
+        for (const c of this.categories) {
+          if (!c.isCustom && CAT_COLORS[c.name]) c.color = CAT_COLORS[c.name];
+        }
+        if (this.profile.avatarColor === "#12B981") this.profile.avatarColor = "#8A63FF";
+        this.schemaVersion = 3;
+        this.save();
       }
     } else {
       this.families = SEED.families.map((f, i) => ({ id: i + 1, createdAt: nowISO(), ...f }));
@@ -174,13 +184,13 @@ export const store = reactive({
   // 把旧版系统分类归并到新版默认分类，并补齐缺失的默认分类（保留自建分类与用户数据）
   migrateDefaultCategories() {
     const DEF = [
-      { name: "餐饮", type: "expense", icon: "food", color: "#F59E0B" },
-      { name: "购物", type: "expense", icon: "shopping", color: "#EC4899" },
-      { name: "车辆", type: "expense", icon: "car", color: "#3B82F6" },
-      { name: "其他", type: "expense", icon: "other", color: "#6B7280" },
-      { name: "工资", type: "income", icon: "salary", color: "#10B981" },
-      { name: "奖金", type: "income", icon: "gift", color: "#F59E0B" },
-      { name: "其他收入", type: "income", icon: "other", color: "#6B7280" },
+      { name: "餐饮", type: "expense", icon: "food", color: "#FFB347" },
+      { name: "购物", type: "expense", icon: "shopping", color: "#FF8FB2" },
+      { name: "车辆", type: "expense", icon: "car", color: "#5B8DEF" },
+      { name: "其他", type: "expense", icon: "other", color: "#8A84A3" },
+      { name: "工资", type: "income", icon: "salary", color: "#4ADE80" },
+      { name: "奖金", type: "income", icon: "gift", color: "#FFD166" },
+      { name: "其他收入", type: "income", icon: "other", color: "#8A84A3" },
     ];
     const validExpense = new Set(["餐饮", "购物", "车辆", "其他"]);
     const validIncome = new Set(["工资", "奖金", "其他收入"]);

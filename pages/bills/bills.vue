@@ -181,11 +181,11 @@ function openEdit(entry) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .toolbar {
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding: 20rpx 36rpx 8rpx;
   display: flex;
   flex-direction: column;
@@ -200,7 +200,7 @@ function openEdit(entry) {
 }
 .month-arrow {
   font-size: 48rpx;
-  color: #1a1d1f;
+  color: #241E3C;
   padding: 0 24rpx;
 }
 .month-text {
@@ -223,12 +223,12 @@ function openEdit(entry) {
   justify-content: center;
 }
 .type-tab-sel {
-  background: #12b981;
+  background: #7C5CFC;
 }
 .type-tab-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .type-tab-text-sel {
   color: #ffffff;
@@ -253,18 +253,18 @@ function openEdit(entry) {
 }
 .sum-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .sum-val {
   font-size: 32rpx;
   font-weight: 800;
 }
 .sum-val-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .empty {
   font-size: 26rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   text-align: center;
   padding: 16rpx 0;
   display: block;
@@ -280,12 +280,12 @@ function openEdit(entry) {
 }
 .eg-date-text {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   font-weight: 600;
 }
 .eg-date-sum {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .entry {
   display: flex;
@@ -296,7 +296,7 @@ function openEdit(entry) {
   border-radius: 28rpx;
 }
 .entry-active {
-  background: #f6f8f7;
+  background: #F7F4FF;
 }
 .e-main {
   flex: 1;
@@ -326,7 +326,7 @@ function openEdit(entry) {
 }
 .e-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .e-amount {
@@ -334,10 +334,10 @@ function openEdit(entry) {
   font-weight: 700;
 }
 .exp {
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .fab {
   position: absolute;
@@ -346,11 +346,11 @@ function openEdit(entry) {
   width: 112rpx;
   height: 112rpx;
   border-radius: 56rpx;
-  background: #12b981;
+  background: #7C5CFC;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20rpx 48rpx rgba(18, 185, 129, 0.4);
+  box-shadow: 0 20rpx 48rpx rgba(124, 92, 252, 0.4);
 }
 .fab-pressed {
   transform: scale(0.9);

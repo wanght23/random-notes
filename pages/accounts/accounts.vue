@@ -73,7 +73,7 @@
         <input
           class="input"
           placeholder="如：招商银行卡"
-          placeholder-style="color:#9CA3AF"
+          placeholder-style="color:#B3ABC9"
           :value="editForm.name"
           @input="editForm.name = $event.detail.value"
           :maxlength="10"
@@ -98,7 +98,7 @@
           class="input"
           type="digit"
           placeholder="0.00"
-          placeholder-style="color:#9CA3AF"
+          placeholder-style="color:#B3ABC9"
           :value="editForm.balance"
           @input="editForm.balance = $event.detail.value"
         />
@@ -169,7 +169,7 @@ function saveAccount() {
     const acc = s.accounts.find((a) => a.id === editForm.id);
     s.editAccount(editForm.id, editForm.name.trim(), editForm.type, acc ? acc.color : ACCOUNT_TYPE_COLORS[editForm.type], bal);
   } else {
-    s.createAccount(editForm.name.trim(), editForm.type, ACCOUNT_TYPE_COLORS[editForm.type] || "#F59E0B", bal);
+    s.createAccount(editForm.name.trim(), editForm.type, ACCOUNT_TYPE_COLORS[editForm.type] || "#FF9F43", bal);
   }
   editAccountOpen.value = false;
 }
@@ -193,7 +193,7 @@ const transferOpen = ref(false);
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -220,7 +220,7 @@ const transferOpen = ref(false);
 }
 .sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .eye-btn {
@@ -231,24 +231,24 @@ const transferOpen = ref(false);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 16rpx rgba(26, 29, 31, 0.07);
+  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.07);
 }
 .eye-icon {
   font-size: 26rpx;
-  color: #12b981;
+  color: #7C5CFC;
   font-weight: 700;
 }
 .pressed {
   opacity: 0.8;
 }
 .asset-card {
-  background: #1f2937;
+  background: linear-gradient(140deg, #5B3FD4 0%, #8A63FF 50%, #C86DFF 100%);
   border-radius: 44rpx;
   padding: 40rpx;
   margin-bottom: 32rpx;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 28rpx 60rpx rgba(17, 24, 39, 0.25);
+  box-shadow: 0 28rpx 60rpx rgba(138, 99, 255, 0.35);
 }
 .a-label-row {
   display: flex;
@@ -310,7 +310,7 @@ const transferOpen = ref(false);
   border-radius: 36rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 16rpx rgba(26, 29, 31, 0.05);
+  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.05);
 }
 .acct-pressed {
   transform: scale(0.98);
@@ -327,7 +327,7 @@ const transferOpen = ref(false);
 }
 .ac-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .ac-amt {
@@ -335,7 +335,7 @@ const transferOpen = ref(false);
   font-weight: 700;
 }
 .add-btn {
-  border: 3rpx dashed #cbd5d1;
+  border: 3rpx dashed #D9CBFF;
   border-radius: 28rpx;
   padding: 26rpx;
   display: flex;
@@ -344,7 +344,7 @@ const transferOpen = ref(false);
   justify-content: center;
 }
 .add-btn-pressed {
-  background: #f6f8f7;
+  background: #F7F4FF;
 }
 .add-btn-gap {
   margin-top: 16rpx;
@@ -352,7 +352,7 @@ const transferOpen = ref(false);
 .add-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .overlay {
   position: fixed;
@@ -371,7 +371,7 @@ const transferOpen = ref(false);
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 20, 0.45);
+  background: rgba(36, 30, 60, 0.45);
 }
 .sheet {
   position: relative;
@@ -385,7 +385,7 @@ const transferOpen = ref(false);
   width: 80rpx;
   height: 8rpx;
   border-radius: 8rpx;
-  background: #e3e7ea;
+  background: #E8E2F4;
   align-self: center;
   margin-bottom: 24rpx;
 }
@@ -398,18 +398,18 @@ const transferOpen = ref(false);
 }
 .field-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-bottom: 14rpx;
   font-weight: 600;
 }
 .input {
-  border: 3rpx solid #e3e7ea;
+  border: 3rpx solid #E8E2F4;
   border-radius: 26rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 32rpx;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .type-grid {
   display: flex;
@@ -429,25 +429,25 @@ const transferOpen = ref(false);
   box-sizing: border-box;
 }
 .type-item-sel {
-  background: #f0f9f5;
-  border-color: #bfe8d8;
+  background: #F1EBFF;
+  border-color: #D9CBFF;
 }
 .type-name {
   font-size: 20rpx;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .type-name-sel {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-weight: 700;
 }
 .save-btn {
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .btn-pressed {
   opacity: 0.9;
@@ -459,7 +459,7 @@ const transferOpen = ref(false);
 }
 .del-btn {
   margin-top: 20rpx;
-  background: #fdecec;
+  background: #FFE9EF;
   border-radius: 30rpx;
   padding: 26rpx;
   display: flex;
@@ -469,21 +469,21 @@ const transferOpen = ref(false);
 .del-btn-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #e5484d;
+  color: #FF5C7A;
 }
 .meta-row {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 20rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   border-radius: 26rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 16rpx;
 }
 .meta-label {
   font-size: 26rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   width: 104rpx;
 }
 .meta-val-row {
@@ -499,7 +499,7 @@ const transferOpen = ref(false);
 }
 .chevron {
   font-size: 28rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .amount-box {
   display: flex;
@@ -521,28 +521,28 @@ const transferOpen = ref(false);
   width: 23%;
   height: 100rpx;
   border-radius: 28rpx;
-  background: #f4f6f8;
+  background: #FAF6FF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .key-pressed {
-  background: #e9edf0;
+  background: #EAE3FA;
 }
 .key-text {
   font-size: 40rpx;
   font-weight: 600;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .save-key {
   width: 23%;
   height: 216rpx;
   border-radius: 28rpx;
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .save-text {
   font-size: 30rpx;

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随手记 · Pop Ledger 原型（年轻化 / 大胆 / 活泼）</title>
+<style>
+:root{
+  --cream:#FFF6EC; --surface:#FFFFFF; --black:#14141C;
+  --ink:#14141C; --ink2:#5C5A6B; --ink3:#6E6B7E;
+  --purple:#6C4CF1; --purple-deep:#4A2EE0; --purple-tint:#EDE8FF;
+  --yellow:#FFC53D; --mint:#00D09C; --pink:#FF4D8D; --orange:#FF6B35;
+  --expense:#C91540; --expense-bg:#FFE9EE;
+  --income:#067A4E; --income-bg:#E4F7EF;
+  --line:#E4E0E8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#EFEDF4; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.page-head{max-width:100%;padding:40px 48px 8px}
+.page-head h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.page-head p{font-size:13px;color:#5C5A6B;margin-top:8px;max-width:760px;line-height:1.7}
+.swatch-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.swatch{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--black);border-radius:999px;padding:5px 12px 5px 5px;box-shadow:3px 3px 0 var(--black)}
+.swatch i{width:20px;height:20px;border-radius:50%;border:2px solid var(--black);display:block}
+.swatch span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.rail{display:flex;gap:44px;padding:32px 48px 56px;overflow-x:auto;align-items:flex-start}
+.frame-col{display:flex;flex-direction:column;align-items:center;gap:14px;flex-shrink:0}
+.phone{
+  width:375px;height:812px;background:var(--cream);
+  border:3px solid var(--black);border-radius:38px;
+  box-shadow:10px 10px 0 var(--black);
+  padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden;flex-shrink:0;
+}
+.frame-tag{
+  font-size:13px;font-weight:800;background:#fff;border:2.5px solid var(--black);
+  border-radius:999px;padding:6px 18px;box-shadow:3px 3px 0 var(--black);
+}
+
+/* 通用 */
+.card{background:var(--surface);border:2.5px solid var(--black);border-radius:20px;box-shadow:4px 4px 0 var(--black);padding:14px}
+.pill{background:var(--purple);color:#fff;border:2.5px solid var(--black);border-radius:999px;box-shadow:4px 4px 0 var(--black);display:flex;align-items:center;justify-content:center;font-weight:700}
+.ghost{background:var(--surface);color:var(--ink);border:2.5px solid var(--black);border-radius:999px;box-shadow:4px 4px 0 var(--black);display:flex;align-items:center;justify-content:center;font-weight:700}
+.t{font-weight:800;letter-spacing:-.01em}
+.dot{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dot svg{width:19px;height:19px}
+.sep{height:1px;background:var(--line)}
+svg.ic{width:19px;height:19px;fill:none;stroke:var(--black);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.ic.on-purple{stroke:#FFFFFF}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>随手记 · Pop Ledger 原型</h1>
+  <p>设计语言：Neo-brutalism + Gen-Z 撞色。2.5px 纯黑描边、无模糊实心硬阴影、奶油底取代冷灰、彩色块面承载深色文字。<br>
+  所有配色经 WCAG AA 实测：紫块上放白字 5.33:1，黄/薄荷/粉/橙块上放深墨字 5.84–11.60:1，支出 5.36:1、收入 5.04:1。</p>
+  <div class="swatch-row">
+    <span class="swatch"><i style="background:#FFF6EC"></i><span>奶油底 #FFF6EC</span></span>
+    <span class="swatch"><i style="background:#6C4CF1"></i><span>主色紫 #6C4CF1 · 白字 5.33</span></span>
+    <span class="swatch"><i style="background:#FFC53D"></i><span>黄 #FFC53D · 墨字 11.60</span></span>
+    <span class="swatch"><i style="background:#00D09C"></i><span>薄荷 #00D09C · 墨字 9.16</span></span>
+    <span class="swatch"><i style="background:#FF4D8D"></i><span>粉 #FF4D8D · 墨字 5.84</span></span>
+    <span class="swatch"><i style="background:#FF6B35"></i><span>橙 #FF6B35</span></span>
+    <span class="swatch"><i style="background:#C91540"></i><span>支出 #C91540 · 5.36</span></span>
+    <span class="swatch"><i style="background:#067A4E"></i><span>收入 #067A4E · 5.04</span></span>
+  </div>
+</div>
+
+<div class="rail">
+
+<!-- ============ 01 首页 ============ -->
+<div class="frame-col">
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;flex-direction:column">
+      <span class="t" style="font-size:28px">10月</span>
+      <span style="font-size:12px;font-weight:500;color:var(--ink2);margin-top:2px">全家账本 · 12 笔</span>
+    </div>
+    <div style="width:56px;height:56px;border-radius:50%;background:var(--mint);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+      <span style="font-size:22px;font-weight:800">我</span>
+    </div>
+  </div>
+
+  <div style="background:var(--purple);border:2.5px solid var(--black);border-radius:24px;box-shadow:4px 4px 0 var(--black);padding:20px;display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;font-weight:600;color:#fff">本月结余</span>
+      <span style="transform:rotate(-3deg);background:var(--yellow);border:2.5px solid var(--black);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700">超省</span>
+    </div>
+    <span class="t" style="font-size:40px;color:#fff">¥12,480</span>
+    <span style="font-size:12px;font-weight:600;color:#fff">收入 ¥18,200 · 支出 ¥5,720</span>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <div style="flex:1;background:var(--expense-bg);border:2.5px solid var(--black);border-radius:20px;box-shadow:4px 4px 0 var(--black);padding:14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:12px;font-weight:600;color:var(--ink2)">支出</span>
+      <span class="t" style="font-size:22px;color:var(--expense)">¥5,720</span>
+    </div>
+    <div style="flex:1;background:var(--income-bg);border:2.5px solid var(--black);border-radius:20px;box-shadow:4px 4px 0 var(--black);padding:14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:12px;font-weight:600;color:var(--ink2)">收入</span>
+      <span class="t" style="font-size:22px;color:var(--income)">¥18,200</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--pink);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <span style="font-size:11px;font-weight:600">记一笔</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--yellow);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h13a4 4 0 0 1 0 8h-1"/><path d="M17 20l4-4-4-4"/></svg>
+      </div>
+      <span style="font-size:11px;font-weight:600">转账</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--mint);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      </div>
+      <span style="font-size:11px;font-weight:600">日历</span>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--purple);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <svg class="ic on-purple" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+      </div>
+      <span style="font-size:11px;font-weight:600">账单</span>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;font-weight:700">10月预算</span>
+      <span style="font-size:13px;font-weight:700">¥5,720 / ¥8,000</span>
+    </div>
+    <div style="height:16px;border-radius:999px;background:var(--purple-tint);border:2.5px solid var(--black);overflow:hidden">
+      <div style="width:72%;height:100%;background:var(--purple)"></div>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <span class="t" style="font-size:16px">今天</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="dot" style="background:var(--yellow)"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 3 3v7M9 11V3M9 11h6M15 3c-1.5 2-2 4-2 8h2"/><path d="M17 3v18"/></svg></div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <span style="font-size:14px;font-weight:600">午餐</span>
+        <span style="font-size:11px;color:var(--ink3);margin-top:2px">餐饮 · 微信</span>
+      </div>
+      <span class="t" style="font-size:15px;color:var(--expense)">-¥38.00</span>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="dot" style="background:var(--mint)"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l2-4M15 21l-2-4"/><circle cx="9" cy="13" r=".8" fill="#14141C"/><circle cx="15" cy="13" r=".8" fill="#14141C"/></svg></div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <span style="font-size:14px;font-weight:600">地铁</span>
+        <span style="font-size:11px;color:var(--ink3);margin-top:2px">交通 · 支付宝</span>
+      </div>
+      <span class="t" style="font-size:15px;color:var(--expense)">-¥6.00</span>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="dot" style="background:var(--pink)"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg></div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <span style="font-size:14px;font-weight:600">电影票</span>
+        <span style="font-size:11px;color:var(--ink3);margin-top:2px">娱乐 · 招行卡</span>
+      </div>
+      <span class="t" style="font-size:15px;color:var(--expense)">-¥88.00</span>
+    </div>
+  </div>
+</div>
+<span class="frame-tag">01 · 首页</span>
+</div>
+
+<!-- ============ 02 记一笔 ============ -->
+<div class="frame-col">
+<div class="phone">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="width:36px"></div>
+    <span class="t" style="font-size:18px">记一笔</span>
+    <div style="width:36px;height:36px;border-radius:50%;background:#fff;border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:4px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:999px;padding:4px">
+    <div style="flex:1;height:38px;border-radius:999px;background:var(--purple);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+      <span style="font-size:14px;font-weight:700;color:#fff">支出</span>
+    </div>
+    <div style="flex:1;height:38px;border-radius:999px;display:flex;align-items:center;justify-content:center">
+      <span style="font-size:14px;font-weight:600;color:var(--ink)">收入</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0">
+    <span class="t" style="font-size:44px">¥ 128.00</span>
+    <div style="width:200px;height:2px;background:var(--black)"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;transform:rotate(-4deg)">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--yellow);border:3px solid var(--purple);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M6 3v8a3 3 0 0 0 3 3v7M9 11V3M9 11h6M15 3c-1.5 2-2 4-2 8h2"/><path d="M17 3v18"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:700">餐饮</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--mint);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4"/><path d="M4 16h16M4 16v2H2v-2M20 16v2h2v-2"/><circle cx="7" cy="16" r="1.6"/><circle cx="17" cy="16" r="1.6"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">交通</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--pink);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">购物</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--orange);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">娱乐</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--purple);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic on-purple" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">医疗</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--yellow);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2V5z"/><path d="M8 3v18"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">学习</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--mint);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">居家</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--pink);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="#14141C"/><circle cx="12" cy="12" r="1.6" fill="#14141C"/><circle cx="19" cy="12" r="1.6" fill="#14141C"/></svg>
+        </div>
+        <span style="font-size:11px;font-weight:600;color:var(--ink2)">其他</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;flex:1">
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">7</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">8</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">9</span></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">4</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">5</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">6</span></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">1</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">2</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">3</span></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">.</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center"><span style="font-size:20px;font-weight:700">0</span></div>
+        <div style="flex:1;height:52px;background:#fff;border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+          <svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M8 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8z"/><path d="M8 10h13M4 8l4 4-4 4"/></svg>
+        </div>
+      </div>
+    </div>
+    <div style="width:78px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:52px;background:var(--yellow);border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <span style="font-size:13px;font-weight:700">今天</span>
+      </div>
+      <div style="flex:1;background:var(--purple);border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center">
+        <span style="font-size:17px;font-weight:700;color:#fff">确定</span>
+      </div>
+    </div>
+  </div>
+</div>
+<span class="frame-tag">02 · 记一笔</span>
+</div>
+
+<!-- ============ 03 统计 ============ -->
+<div class="frame-col">
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <span class="t" style="font-size:28px">统计</span>
+    <span style="font-size:11px;color:var(--ink3);font-weight:600">2026年10月</span>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <div style="position:relative;width:200px;height:200px;border-radius:50%;background:conic-gradient(#6C4CF1 0% 42%,#FFFFFF 42% 43.5%,#FF4D8D 43.5% 68.5%,#FFFFFF 68.5% 70%,#FFC53D 70% 90%,#FFFFFF 90% 91.5%,#00D09C 91.5% 100%);border:2.5px solid var(--black);box-shadow:4px 4px 0 var(--black)">
+      <div style="position:absolute;inset:30px;background:#fff;border-radius:50%;border:2.5px solid var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <span style="font-size:11px;color:var(--ink3);font-weight:600">总支出</span>
+        <span class="t" style="font-size:26px">¥5,720</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:16px;height:16px;border-radius:50%;background:var(--purple);border:2px solid var(--black);flex-shrink:0"></span>
+        <span style="flex:1;font-size:13px;font-weight:600">餐饮</span>
+        <span class="t" style="font-size:13px">42%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:16px;height:16px;border-radius:50%;background:var(--pink);border:2px solid var(--black);flex-shrink:0"></span>
+        <span style="flex:1;font-size:13px;font-weight:600">交通</span>
+        <span class="t" style="font-size:13px">25%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:16px;height:16px;border-radius:50%;background:var(--yellow);border:2px solid var(--black);flex-shrink:0"></span>
+        <span style="flex:1;font-size:13px;font-weight:600">购物</span>
+        <span class="t" style="font-size:13px">20%</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:16px;height:16px;border-radius:50%;background:var(--mint);border:2px solid var(--black);flex-shrink:0"></span>
+        <span style="flex:1;font-size:13px;font-weight:600">娱乐</span>
+        <span class="t" style="font-size:13px">13%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <span class="t" style="font-size:14px">近 7 日</span>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;height:120px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:54px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">一</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:82px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">二</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:38px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">三</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:96px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">四</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:64px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">五</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:110px;background:var(--purple);border:2.5px solid var(--black);border-radius:8px 8px 0 0;box-shadow:3px 3px 0 var(--black)"></div>
+        <span style="font-size:11px;font-weight:700">六</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="width:28px;height:70px;background:var(--purple-tint);border:2.5px solid var(--black);border-radius:8px 8px 0 0"></div>
+        <span style="font-size:11px;color:var(--ink3)">日</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <span class="t" style="font-size:14px">分类排行</span>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:600">餐饮</span><span class="t" style="font-size:13px">¥2,402</span></div>
+      <div style="height:12px;border-radius:999px;background:var(--purple-tint);border:2px solid var(--black);overflow:hidden"><div style="width:42%;height:100%;background:var(--purple)"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:600">交通</span><span class="t" style="font-size:13px">¥1,430</span></div>
+      <div style="height:12px;border-radius:999px;background:var(--purple-tint);border:2px solid var(--black);overflow:hidden"><div style="width:25%;height:100%;background:var(--pink)"></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:600">购物</span><span class="t" style="font-size:13px">¥1,144</span></div>
+      <div style="height:12px;border-radius:999px;background:var(--purple-tint);border:2px solid var(--black);overflow:hidden"><div style="width:20%;height:100%;background:var(--yellow)"></div></div>
+    </div>
+  </div>
+</div>
+<span class="frame-tag">03 · 统计</span>
+</div>
+
+<!-- ============ 04 预算 ============ -->
+<div class="frame-col">
+<div class="phone">
+  <div style="display:flex;flex-direction:column">
+    <span class="t" style="font-size:28px">预算</span>
+    <span style="font-size:12px;color:var(--ink2);font-weight:500;margin-top:2px">10月 · 月度总预算</span>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px">
+    <div style="position:relative;width:220px;height:220px;border-radius:50%;background:conic-gradient(#6C4CF1 0% 72%,#EDE8FF 72% 100%);border:2.5px solid var(--black);box-shadow:4px 4px 0 var(--black)">
+      <div style="position:absolute;inset:34px;background:#fff;border-radius:50%;border:2.5px solid var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+        <span style="font-size:11px;color:var(--ink3);font-weight:600">已用</span>
+        <span class="t" style="font-size:40px">72%</span>
+        <span style="font-size:13px;font-weight:600;color:var(--ink2)">¥5,720 / ¥8,000</span>
+      </div>
+    </div>
+    <span style="transform:rotate(3deg);background:var(--yellow);border:2.5px solid var(--black);border-radius:10px;box-shadow:3px 3px 0 var(--black);padding:7px 16px;font-size:13px;font-weight:700">还剩 ¥2,280</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="pill" style="height:52px;font-size:15px">设置本月预算</div>
+    <div class="ghost" style="height:52px;font-size:15px">清空预算</div>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <span class="t" style="font-size:14px">每日可用</span>
+    <div style="display:flex;align-items:baseline;gap:6px">
+      <span class="t" style="font-size:34px;color:var(--income)">¥73.5</span>
+      <span style="font-size:12px;color:var(--ink3);font-weight:600">/ 天</span>
+    </div>
+    <span style="font-size:11px;color:var(--ink3);line-height:1.6">按剩余预算 ÷ 本月剩余天数计算，保持在这个额度内即可不超支。</span>
+  </div>
+</div>
+<span class="frame-tag">04 · 预算</span>
+</div>
+
+<!-- ============ 05 我的 ============ -->
+<div class="frame-col">
+<div class="phone">
+  <div style="display:flex;flex-direction:column">
+    <span class="t" style="font-size:28px">我的</span>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:16px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--pink);border:2.5px solid var(--black);box-shadow:3px 3px 0 var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <span style="font-size:26px;font-weight:800">小</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+        <span class="t" style="font-size:18px">小账</span>
+        <span style="font-size:11px;color:var(--ink3)">默认记账人：我 · 12 笔本月</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;border-top:1px solid var(--line);padding-top:12px">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center"><span class="t" style="font-size:18px">4</span><span style="font-size:11px;color:var(--ink3)">家庭成员</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center"><span class="t" style="font-size:18px">5</span><span style="font-size:11px;color:var(--ink3)">账户</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center"><span class="t" style="font-size:18px">18</span><span style="font-size:11px;color:var(--ink3)">分类</span></div>
+    </div>
+  </div>
+
+  <div style="background:var(--yellow);border:2.5px solid var(--black);border-radius:16px;box-shadow:4px 4px 0 var(--black);padding:14px;display:flex;gap:12px;align-items:flex-start">
+    <div style="width:34px;height:34px;border-radius:10px;background:#fff;border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <svg class="ic" style="width:17px;height:17px" viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-4 7-8 8-4-1-8-3-8-8V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+      <span style="font-size:13px;font-weight:700">本地存储 · 本机数据</span>
+      <span style="font-size:11px;line-height:1.6">账本存于设备本地，隐私数据不出设备。</span>
+    </div>
+  </div>
+
+  <div class="card" style="padding:6px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--purple);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800;color:#fff">家</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">家庭成员</span><span style="font-size:11px;color:var(--ink3)">家人共同记账 · 支持导入</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--yellow);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800">类</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">分类管理</span><span style="font-size:11px;color:var(--ink3)">自定义新增 / 编辑</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--mint);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800">出</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">导出账本</span><span style="font-size:11px;color:var(--ink3)">二维码 / 文件 / 文本</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--pink);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800">入</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">导入账本</span><span style="font-size:11px;color:var(--ink3)">扫码 / CSV 按月合并</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--orange);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800">云</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">云同步 / 数据合并</span><span style="font-size:11px;color:var(--ink3)">跨设备合并账本</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="sep"></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px">
+      <div style="width:40px;height:40px;border-radius:12px;background:var(--purple);border:2.5px solid var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:15px;font-weight:800;color:#fff">锁</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:600">应用锁</span><span style="font-size:11px;color:var(--ink3)">指纹 / 面容 / 密码</span></div>
+      <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+  </div>
+</div>
+<span class="frame-tag">05 · 我的</span>
+</div>
+
+</div>
+</body>
+</html>

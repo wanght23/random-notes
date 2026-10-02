@@ -40,14 +40,14 @@ function goBack() {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 16rpx rgba(26, 29, 31, 0.07);
+  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.07);
 }
 .nav-back-pressed {
   opacity: 0.7;
 }
 .nav-back-icon {
   font-size: 44rpx;
-  color: #1a1d1f;
+  color: #241E3C;
   line-height: 44rpx;
   margin-top: -4rpx;
 }

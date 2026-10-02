@@ -120,7 +120,7 @@ function importBlob() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -141,7 +141,7 @@ function importBlob() {
 }
 .sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .st-row {
@@ -153,17 +153,17 @@ function importBlob() {
 }
 .st-label {
   font-size: 26rpx;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .st-chip {
-  background: #f0f9f5;
-  border: 2rpx solid #bfe8d8;
+  background: #F1EBFF;
+  border: 2rpx solid #D9CBFF;
   border-radius: 99rpx;
   padding: 6rpx 20rpx;
 }
 .st-chip-text {
   font-size: 22rpx;
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-weight: 600;
 }
 .st-value {
@@ -172,20 +172,20 @@ function importBlob() {
 }
 .st-tip {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   line-height: 34rpx;
   margin-top: 16rpx;
   display: block;
 }
 .sync-btn {
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   border-radius: 30rpx;
   padding: 26rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 12rpx 0 8rpx;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .sync-btn-text {
   font-size: 30rpx;
@@ -205,11 +205,11 @@ function importBlob() {
 }
 .chart-title-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .mini-btn {
-  border: 3rpx solid #bfe8d8;
-  background: #f0f9f5;
+  border: 3rpx solid #D9CBFF;
+  background: #F1EBFF;
   border-radius: 26rpx;
   padding: 22rpx;
   display: flex;
@@ -222,11 +222,11 @@ function importBlob() {
 .mini-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #0d9e6d;
+  color: #7C5CFC;
 }
 .doc-text {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #8A84A3;
   line-height: 38rpx;
   display: block;
 }

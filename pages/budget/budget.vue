@@ -10,14 +10,16 @@
         <!-- 总预算 -->
         <Card>
           <view class="ring-wrap">
-            <view class="ring" :style="{ borderColor: over ? '#E5484D' : '#12B981', borderWidth: '20rpx' }">
-              <text class="ring-pct" :style="over ? 'color:#E5484D' : ''">{{ pct }}%</text>
-              <text class="ring-label">已使用</text>
+            <view class="ring" :style="{ background: ringBg }">
+              <view class="ring-hole">
+                <text class="ring-pct" :style="over ? 'color:#FF5C7A' : ''">{{ pct }}%</text>
+                <text class="ring-label">已使用</text>
+              </view>
             </view>
             <view class="ring-info">
               <text class="ring-title">本月总预算</text>
               <text class="ring-amount">¥{{ fmtMoney(s.stats.expense) }} / ¥{{ fmtMoney(budgetTotal) }}</text>
-              <text class="ring-status" :style="over ? 'color:#E5484D;font-weight:700' : ''">{{ statusText }}</text>
+              <text class="ring-status" :style="over ? 'color:#FF5C7A;font-weight:700' : ''">{{ statusText }}</text>
             </view>
           </view>
         </Card>
@@ -48,7 +50,7 @@
           class="input"
           type="digit"
           placeholder="如：5000"
-          placeholder-style="color:#9CA3AF"
+          placeholder-style="color:#B3ABC9"
           :value="amountStr"
           @input="amountStr = $event.detail.value"
         />
@@ -77,6 +79,12 @@ const over = computed(() => budgetTotal.value > 0 && s.stats.expense > budgetTot
 const pct = computed(() =>
   budgetTotal.value > 0 ? Math.round((s.stats.expense / budgetTotal.value) * 100) : 0
 );
+const ringBg = computed(() => {
+  const p = Math.min(Math.max(pct.value, 0), 100);
+  return over.value
+    ? `conic-gradient(#FF5C7A 0%, #FF9F43 ${p / 2}%, #FF5C7A ${p}%, #EEE9F7 ${p}% 100%)`
+    : `conic-gradient(#8A63FF 0%, #C86DFF ${p / 2}%, #FF8FB2 ${p}%, #EEE9F7 ${p}% 100%)`;
+});
 
 const statusText = computed(() => {
   if (budgetTotal.value === 0) return "还未设置预算，点击下方设置";
@@ -104,7 +112,7 @@ function clearBudget() {
     title: "清空预算",
     content: "确定清空本月总预算？",
     confirmText: "清空",
-    confirmColor: "#E5484D",
+    confirmColor: "#FF5C7A",
     success: (res) => {
       if (res.confirm) s.setTotalBudget(0);
     },
@@ -117,7 +125,7 @@ function clearBudget() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -138,7 +146,7 @@ function clearBudget() {
 }
 .sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .ring-wrap {
@@ -150,23 +158,31 @@ function clearBudget() {
 .ring {
   width: 240rpx;
   height: 240rpx;
-  border-radius: 240rpx;
-  border: 20rpx solid #12b981;
+  border-radius: 50%;
+  background-color: #EEE9F7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ring-hole {
+  width: 196rpx;
+  height: 196rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  flex-shrink: 0;
 }
 .ring-pct {
   font-size: 40rpx;
   font-weight: 800;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .ring-label {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .ring-info {
@@ -180,17 +196,17 @@ function clearBudget() {
 }
 .ring-amount {
   font-size: 26rpx;
-  color: #6b7280;
+  color: #8A84A3;
   margin-top: 8rpx;
 }
 .ring-status {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #8A84A3;
   margin-top: 8rpx;
   line-height: 36rpx;
 }
 .add-btn {
-  border: 3rpx dashed #cbd5d1;
+  border: 3rpx dashed #D9CBFF;
   border-radius: 28rpx;
   padding: 26rpx;
   display: flex;
@@ -199,7 +215,7 @@ function clearBudget() {
   justify-content: center;
 }
 .add-btn-pressed {
-  background: #f6f8f7;
+  background: #F7F4FF;
 }
 .add-btn-gap {
   margin-top: 16rpx;
@@ -207,7 +223,7 @@ function clearBudget() {
 .add-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .overlay {
   position: fixed;
@@ -226,7 +242,7 @@ function clearBudget() {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 20, 0.45);
+  background: rgba(36, 30, 60, 0.45);
 }
 .sheet {
   position: relative;
@@ -251,17 +267,17 @@ function clearBudget() {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #f1f4f6;
+  background: #F1EBFF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .close-btn-pressed {
-  background: #e9edf0;
+  background: #EAE3FA;
 }
 .close-icon {
   font-size: 52rpx;
-  color: #6b7280;
+  color: #8A84A3;
   line-height: 52rpx;
   margin-top: -4rpx;
 }
@@ -271,34 +287,34 @@ function clearBudget() {
 }
 .field-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-bottom: 14rpx;
   font-weight: 600;
 }
 .field-tip {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: -16rpx;
   margin-bottom: 24rpx;
   display: block;
 }
 .input {
-  border: 3rpx solid #e3e7ea;
+  border: 3rpx solid #E8E2F4;
   border-radius: 26rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 24rpx;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .save-btn {
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .btn-pressed {
   opacity: 0.9;

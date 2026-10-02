@@ -235,7 +235,7 @@ function confirmDelete() {
     title: "删除账单",
     content: `¥${fmtMoney(props.editing.amount)}，删除后不可恢复`,
     confirmText: "删除",
-    confirmColor: "#E5484D",
+    confirmColor: "#FF5C7A",
     success: (res) => {
       if (res.confirm) {
         s.removeEntry(props.editing.id);
@@ -264,7 +264,7 @@ function confirmDelete() {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 20, 0.45);
+  background: rgba(36, 30, 60, 0.45);
   animation: fade-in 0.25s ease both;
 }
 .sheet {
@@ -297,17 +297,17 @@ function confirmDelete() {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #f1f4f6;
+  background: #F1EBFF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .close-btn-pressed {
-  background: #e9edf0;
+  background: #EAE3FA;
 }
 .close-icon {
   font-size: 52rpx;
-  color: #6b7280;
+  color: #8A84A3;
   line-height: 52rpx;
   margin-top: -4rpx;
 }
@@ -318,7 +318,7 @@ function confirmDelete() {
 .type-switch {
   display: flex;
   flex-direction: row;
-  background: #f1f4f6;
+  background: #F1EBFF;
   border-radius: 24rpx;
   padding: 6rpx;
   margin-bottom: 24rpx;
@@ -334,18 +334,18 @@ function confirmDelete() {
 .type-btn-exp,
 .type-btn-inc {
   background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(26, 29, 31, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(124, 92, 252, 0.1);
 }
 .type-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .type-text-exp {
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .type-text-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .amount-box {
   display: flex;
@@ -356,7 +356,7 @@ function confirmDelete() {
 }
 .amount-formula {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .amount {
@@ -365,7 +365,7 @@ function confirmDelete() {
   letter-spacing: -1rpx;
 }
 .amount-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .cat-grid {
   flex: 1;
@@ -390,15 +390,15 @@ function confirmDelete() {
   box-sizing: border-box;
 }
 .cat-item-sel {
-  background: #f0f9f5;
-  border-color: #bfe8d8;
+  background: #F1EBFF;
+  border-color: #D9CBFF;
 }
 .cat-name {
   font-size: 22rpx;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .cat-name-sel {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-weight: 700;
 }
 .meta-row {
@@ -406,7 +406,7 @@ function confirmDelete() {
   flex-direction: row;
   align-items: center;
   gap: 20rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   border-radius: 26rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 16rpx;
@@ -416,7 +416,7 @@ function confirmDelete() {
 }
 .meta-label {
   font-size: 26rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   width: 104rpx;
 }
 .meta-value {
@@ -437,13 +437,13 @@ function confirmDelete() {
 }
 .chevron {
   font-size: 28rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .note-input {
   flex: 1;
   font-size: 26rpx;
   text-align: right;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .delete-btn {
   display: flex;
@@ -457,7 +457,7 @@ function confirmDelete() {
 .delete-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #e5484d;
+  color: #FF5C7A;
 }
 .keypad {
   display: flex;
@@ -480,7 +480,7 @@ function confirmDelete() {
 .key {
   height: 100rpx;
   border-radius: 28rpx;
-  background: #f4f6f8;
+  background: #FAF6FF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -492,32 +492,32 @@ function confirmDelete() {
   width: 100%;
 }
 .key-pressed {
-  background: #e9edf0;
+  background: #EAE3FA;
 }
 .key-text {
   font-size: 40rpx;
   font-weight: 600;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .key-text-today {
   font-size: 22rpx;
-  color: #6b7280;
+  color: #8A84A3;
   font-weight: 600;
 }
 .key-text-op {
   font-size: 36rpx;
-  color: #1a1d1f;
+  color: #241E3C;
   font-weight: 600;
 }
 .save-key {
   width: 100%;
   height: 100rpx;
   border-radius: 28rpx;
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .save-text {
   font-size: 30rpx;

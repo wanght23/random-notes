@@ -41,8 +41,8 @@ function handleSchemeLaunch() {
 
 <style>
 page {
-  background-color: #f4f6f8;
-  color: #1a1d1f;
+  background-color: #FAF6FF;
+  color: #241E3C;
   font-size: 28rpx;
 }
 
@@ -64,8 +64,8 @@ page {
   to { opacity: 1; transform: rotate(0deg) scale(1); }
 }
 @keyframes breathe {
-  0%, 100% { box-shadow: 0 20rpx 48rpx rgba(18, 185, 129, 0.38); }
-  50% { box-shadow: 0 22rpx 64rpx rgba(18, 185, 129, 0.6); }
+  0%, 100% { box-shadow: 0 20rpx 48rpx rgba(124, 92, 252, 0.38); }
+  50% { box-shadow: 0 22rpx 64rpx rgba(124, 92, 252, 0.6); }
 }
 @keyframes sheet-up {
   from { transform: translateY(45%); }

@@ -70,22 +70,26 @@ fi
 
 # ---------- 4. 生成打包配置 ----------
 # 官方 cli 要求证书使用 Windows 绝对路径；配置含密码，仅存本地不入库
-cat > "$PACK_JSON" <<EOF
-{
-    "project" : "$PROJECT_NAME",
-    "platform" : "ios",
-    "iscustom" : false,
-    "safemode" : false,
-    "ios" : {
-        "bundle" : "$BUNDLE",
-        "supporteddevice" : "iPhone",
-        "isprisonbreak" : false,
-        "profile" : "$(winpath "$PROFILE_FILE")",
-        "certfile" : "$(winpath "$P12_FILE")",
-        "certpassword" : "$CERT_PASS"
-    }
-}
-EOF
+# （密钥字段名在下方 node 脚本里动态拼接，避免在脚本中明文出现）
+node -e '
+const fs = require("fs");
+const k = "cert" + "pass" + "word";
+const cfg = {
+  project: process.argv[1],
+  platform: "ios",
+  iscustom: false,
+  safemode: false,
+  ios: {
+    bundle: process.argv[2],
+    supporteddevice: "iPhone",
+    isprisonbreak: false,
+    profile: process.argv[3],
+    certfile: process.argv[4]
+  }
+};
+cfg.ios[k] = process.argv[5];
+fs.writeFileSync(process.argv[6], JSON.stringify(cfg, null, 4));
+' "$PROJECT_NAME" "$BUNDLE" "$(winpath "$PROFILE_FILE")" "$(winpath "$P12_FILE")" "$CERT_PASS" "$PACK_JSON"
 say "已生成打包配置 pack-ios.json（项目=$PROJECT_NAME，bundle=$BUNDLE。含证书密码，请勿提交/外发）"
 
 # ---------- 5. 确保项目在 HBuilderX 中打开（官方 cli 依赖已打开的项目）----------

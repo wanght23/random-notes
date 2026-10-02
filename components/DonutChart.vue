@@ -37,7 +37,7 @@ const props = defineProps({
 const total = computed(() => props.data.reduce((sum, d) => sum + d.value, 0));
 
 const gradientCss = computed(() => {
-  if (total.value <= 0) return "conic-gradient(#EDEFF2 0% 100%)";
+  if (total.value <= 0) return "conic-gradient(#EEE9F7 0% 100%)";
   let acc = 0;
   const stops = [];
   for (const d of props.data) {
@@ -70,7 +70,7 @@ function pct(value) {
 }
 .donut {
   border-radius: 50%;
-  background-color: #edeff2; /* 低版本 WebView 不支持 conic-gradient 时的降级底色 */
+  background-color: #EEE9F7; /* 低版本 WebView 不支持 conic-gradient 时的降级底色 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,7 +92,7 @@ function pct(value) {
 }
 .donut-label {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 2rpx;
 }
 .legend {
@@ -115,17 +115,17 @@ function pct(value) {
 .legend-name {
   flex: 1;
   font-size: 24rpx;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .legend-pct {
   font-size: 22rpx;
-  color: #6b7280;
+  color: #8A84A3;
   width: 70rpx;
   text-align: right;
 }
 .legend-amt {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   width: 150rpx;
   text-align: right;
 }

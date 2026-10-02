@@ -15,7 +15,7 @@
         <input
           class="input"
           placeholder="如：小账、爸爸"
-          placeholder-style="color:#9CA3AF"
+          placeholder-style="color:#B3ABC9"
           :value="form.nickname"
           @input="form.nickname = $event.detail.value"
           :maxlength="10"
@@ -93,7 +93,7 @@ function save() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -129,25 +129,25 @@ function save() {
 }
 .field-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin: 12rpx 0 14rpx;
   font-weight: 600;
   display: block;
 }
 .field-tip {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin: -8rpx 0 14rpx;
   display: block;
 }
 .input {
-  border: 3rpx solid #e3e7ea;
+  border: 3rpx solid #E8E2F4;
   border-radius: 26rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 16rpx;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .color-row {
   display: flex;
@@ -162,7 +162,7 @@ function save() {
   border: 6rpx solid transparent;
 }
 .color-dot-sel {
-  border-color: #1a1d1f;
+  border-color: #241E3C;
   transform: scale(1.1);
 }
 .chips {
@@ -179,12 +179,12 @@ function save() {
   gap: 10rpx;
   padding: 16rpx 28rpx;
   border-radius: 99rpx;
-  background: #f1f4f6;
+  background: #F1EBFF;
   border: 3rpx solid transparent;
 }
 .chip-sel {
-  background: #f0f9f5;
-  border-color: #bfe8d8;
+  background: #F1EBFF;
+  border-color: #D9CBFF;
 }
 .chip-dot {
   width: 20rpx;
@@ -193,20 +193,20 @@ function save() {
 }
 .chip-text {
   font-size: 26rpx;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .chip-text-sel {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-weight: 700;
 }
 .save-btn {
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .btn-pressed {
   opacity: 0.9;

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随手记 uni-app · UI 设计评审与优化方案</title>
+<style>
+:root{
+  --bg:#F6F7F9; --surface:#FFFFFF; --surface-2:#F8F9FB;
+  --ink-1:#16181A; --ink-2:#5B6472; --ink-3:#616B78; --ink-disabled:#8A929E;
+  --line:#E4E7EB; --line-2:#EEF0F3;
+  --primary:#12B981; --primary-text:#0B7F58; --primary-solid:#047857;
+  --income:#C2410C; --expense:#16181A;
+  --danger:#C4292E; --danger-bg:#FDECEC;
+  --warning:#B45309; --warning-bg:#FEF3E2;
+  --ok:#047857; --ok-bg:#E9F6F0;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-2xl:32px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-12:48px; --sp-16:64px;
+  --sh-sm:0 1px 2px rgba(22,24,26,.05);
+  --sh-md:0 2px 8px rgba(22,24,26,.07);
+  --sh-lg:0 8px 24px rgba(22,24,26,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink-1);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+
+/* ---------- Header ---------- */
+.hero{
+  background:linear-gradient(135deg,#05372A 0%,#07523D 45%,#0B5E46 100%);
+  color:#fff; border-radius:0 0 var(--r-2xl) var(--r-2xl);
+  margin:0 -24px 40px; padding:56px 48px 48px;
+}
+.hero-tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:600;letter-spacing:.04em;margin-bottom:16px}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.hero p{color:#D7EDE4;font-size:14px;margin-top:10px;max-width:620px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-size:12px;color:#A9D9C7}
+.hero-meta b{color:#fff;font-weight:700}
+
+/* ---------- Section ---------- */
+section{margin-bottom:56px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.sec-num{font-size:12px;font-weight:800;color:var(--primary-text);background:var(--ok-bg);border-radius:var(--r-sm);padding:3px 9px;letter-spacing:.05em}
+h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.sec-desc{color:var(--ink-2);font-size:13px;margin-bottom:24px;max-width:800px}
+h3{font-size:15px;font-weight:700;margin:32px 0 12px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:3px;height:14px;background:var(--primary);border-radius:2px}
+h4{font-size:13px;font-weight:700;margin:20px 0 8px;color:var(--ink-2)}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;box-shadow:var(--sh-sm)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:860px){.g2,.g3,.g5{grid-template-columns:1fr}}
+
+/* ---------- Score ---------- */
+.score{text-align:center;padding:20px 12px}
+.score-val{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.score-name{font-size:12px;color:var(--ink-2);margin-top:8px;font-weight:600}
+.score-bar{height:4px;border-radius:2px;background:var(--line-2);margin-top:12px;overflow:hidden}
+.score-bar i{display:block;height:100%;border-radius:2px}
+.s-bad{color:var(--danger)} .s-mid{color:var(--warning)} .s-ok{color:var(--ok)}
+
+/* ---------- Table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface)}
+.tbl-wrap{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-sm)}
+th{background:var(--surface-2);text-align:left;font-weight:700;font-size:12px;color:var(--ink-2);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FBFCFD}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink-1)}
+
+/* ---------- Badges ---------- */
+.b{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 8px;white-space:nowrap;line-height:1.6}
+.b-p0{background:var(--danger-bg);color:var(--danger)}
+.b-p1{background:var(--warning-bg);color:var(--warning)}
+.b-p2{background:#EDF0F4;color:var(--ink-3)}
+.b-fail{background:var(--danger-bg);color:var(--danger)}
+.b-pass{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warning-bg);color:var(--warning)}
+
+/* ---------- Swatch ---------- */
+.sw{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.10);vertical-align:-6px;margin-right:8px}
+.ratio{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ---------- Demo ---------- */
+.demo{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.demo-box{flex:1;min-width:200px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;text-align:center}
+.demo-box .cap{font-size:11px;color:var(--ink-3);margin-top:10px;font-weight:600}
+.bad-label{font-size:11px;color:var(--danger);font-weight:700;margin-top:8px}
+.good-label{font-size:11px;color:var(--ok);font-weight:700;margin-top:8px}
+
+/* ---------- Code ---------- */
+pre{background:#16181A;color:#E6E8EB;border-radius:var(--r-md);padding:18px 20px;overflow-x:auto;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;line-height:1.75;margin:12px 0}
+pre .c{color:#7D8794}
+pre .k{color:#34D399}
+pre .v{color:#FCD34D}
+pre .s{color:#93C5FD}
+
+/* ---------- Note ---------- */
+.note{border-left:3px solid var(--primary);background:var(--ok-bg);border-radius:0 var(--r-md) var(--r-md) 0;padding:14px 18px;font-size:13px;color:#0B5E46;margin:16px 0}
+.note.warn{border-left-color:var(--warning);background:var(--warning-bg);color:#8A4A08}
+.note.danger{border-left-color:var(--danger);background:var(--danger-bg);color:#8F1D21}
+.note b{font-weight:700}
+
+ul.clean{list-style:none;padding:0}
+ul.clean li{padding:6px 0 6px 20px;position:relative;font-size:13px}
+ul.clean li::before{content:"";position:absolute;left:4px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--primary)}
+ol.plan{list-style:none;counter-reset:p;padding:0}
+ol.plan li{counter-increment:p;position:relative;padding-left:40px;margin-bottom:14px}
+ol.plan li::before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--primary-solid);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+.foot{text-align:center;color:var(--ink-disabled);font-size:12px;padding-top:40px;border-top:1px solid var(--line);margin-top:56px}
+.legend-note{font-size:11px;color:var(--ink-3);margin-top:10px}
+.kbd{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:11px;font-family:monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <span class="hero-tag">UI DESIGN REVIEW</span>
+  <h1>随手记 · UI 设计评审与优化方案</h1>
+  <p>针对 uni-app 版家庭记账应用的全量视觉审计：9 个页面、8 个组件、6732 行代码。本报告给出可量化的现状诊断、按优先级排序的缺陷清单，以及一套可直接落地的令牌与组件重构方案。</p>
+  <div class="hero-meta">
+    <span>审验范围 <b>17 个 .vue</b></span>
+    <span>代码量 <b>6,732 行</b></span>
+    <span>页面 <b>9</b></span>
+    <span>组件 <b>8</b></span>
+    <span>日期 <b>2026-10-02</b></span>
+    <span>标准 <b>WCAG 2.1 AA</b></span>
+  </div>
+</div>
+
+<!-- ============ 概览 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">00</span><h2>总体结论</h2></div>
+  <p class="sec-desc">视觉风格统一度不错（圆角卡片 + 渐变图标 + 绿色主色的语言贯穿全站），基础组件也已有雏形（Card / MenuRow / GradientIcon / NavBar）。核心问题集中在三处：<b>颜色对比度大面积不达标</b>、<b>已建令牌体系 0 消费导致样式全硬编码</b>、<b>账单行等高频模块三份复制</b>。</p>
+
+  <div class="grid g5">
+    <div class="card score"><div class="score-val s-mid">6<span style="font-size:16px;color:var(--ink-disabled)">/10</span></div><div class="score-name">视觉一致性</div><div class="score-bar"><i style="width:60%;background:var(--warning)"></i></div></div>
+    <div class="card score"><div class="score-val s-bad">3<span style="font-size:16px;color:var(--ink-disabled)">/10</span></div><div class="score-name">无障碍合规</div><div class="score-bar"><i style="width:30%;background:var(--danger)"></i></div></div>
+    <div class="card score"><div class="score-val s-bad">4<span style="font-size:16px;color:var(--ink-disabled)">/10</span></div><div class="score-name">组件复用度</div><div class="score-bar"><i style="width:40%;background:var(--danger)"></i></div></div>
+    <div class="card score"><div class="score-val s-mid">7<span style="font-size:16px;color:var(--ink-disabled)">/10</span></div><div class="score-name">信息层级</div><div class="score-bar"><i style="width:70%;background:var(--warning)"></i></div></div>
+    <div class="card score"><div class="score-val s-mid">6<span style="font-size:16px;color:var(--ink-disabled)">/10</span></div><div class="score-name">交互反馈</div><div class="score-bar"><i style="width:60%;background:var(--warning)"></i></div></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h4 style="margin-top:0">缺陷总数</h4><div style="font-size:26px;font-weight:800">24 项</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px">P0 阻断 6 · P1 重要 14 · P2 优化 4</div></div>
+    <div class="card"><h4 style="margin-top:0">对比度不达标</h4><div style="font-size:26px;font-weight:800;color:var(--danger)">11 / 19</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px">抽样场景，含全站主按钮与全部次级文字</div></div>
+    <div class="card"><h4 style="margin-top:0">可消除重复样式</h4><div style="font-size:26px;font-weight:800;color:var(--warning)">≈ 640 行</div><div style="font-size:12px;color:var(--ink-2);margin-top:4px">占全部样式约 22%，抽组件后可回收</div></div>
+  </div>
+</section>
+
+<!-- ============ 1. 设计基础 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>设计基础审计</h2></div>
+  <p class="sec-desc">先把"有没有体系"这件事量化。以下全部由代码静态统计得出。</p>
+
+  <h3>1.1 令牌体系：已建但 100% 空转</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>令牌载体</th><th>定义</th><th>实际被消费</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td><code>uni.scss</code> — <code>$uni-*</code></td><td class="num">11 处</td><td class="num"><span class="b b-fail">0 处</span></td><td>仅存在于自身文件，无任何 .vue 引用</td></tr>
+      <tr><td><code>common/theme.js</code> — <code>colors</code></td><td class="num">10 键</td><td class="num"><span class="b b-fail">0 处</span></td><td>颜色全部硬编码重写一遍</td></tr>
+      <tr><td><code>common/theme.js</code> — <code>spacing</code></td><td class="num">5 档</td><td class="num"><span class="b b-fail">0 处</span></td><td>间距全部为裸 rpx 数字</td></tr>
+      <tr><td><code>common/theme.js</code> — <code>GRADIENTS</code> 等</td><td class="num">5 组</td><td class="num"><span class="b b-pass">4 处</span></td><td>唯一被真正复用的部分</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note danger"><b>这是本次评审最结构性的一条。</b>项目已写好两套令牌（scss 变量 + js 常量），但样式里没有一个字引用它们——357 处硬编码 hex、42 个不同色值。结果是"改主色要改 40 个文件"，深色模式、主题换肤在现有架构下<b>无法实现</b>。</div>
+
+  <h3>1.2 色板失控：42 个色值，无梯度定义</h3>
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="margin-top:0">绿色系（品牌）实测 8 种，无明度梯度</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <span class="sw" style="background:#05372A"></span><span class="sw" style="background:#07523D"></span><span class="sw" style="background:#0B5E46"></span><span class="sw" style="background:#0D9E6D"></span><span class="sw" style="background:#12B981"></span><span class="sw" style="background:#22C98C"></span><span class="sw" style="background:#0EA371"></span><span class="sw" style="background:#14B8A6"></span>
+      </div>
+      <div class="legend-note">#05372A / #07523D / #0B5E46 / #0D9E6D / #12B981 / #22C98C / #0EA371 / #14B8A6 —— 主色、选中态、tabBar、渐变端点各用各的</div>
+      <div class="legend-note" style="margin-top:6px">另有 5 种浅绿底：#BFE8D8 / #D7ECE3 / #DFF8EC / #F0F9F5 / #D9E6E0</div>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">语义色缺失 warning，且色相分工混乱</h4>
+      <ul class="clean" style="margin-top:8px">
+        <li>支出 = <span class="sw" style="background:#1A1D1F;width:16px;height:16px"></span>墨黑 —— 与正文同色，<b>无视觉区分</b></li>
+        <li>收入 = <span class="sw" style="background:#F97316;width:16px;height:16px"></span>橙 —— 与警告色同源</li>
+        <li>日历红点 = <span class="sw" style="background:#E5484D;width:16px;height:16px"></span>"支&gt;收"，与删除/错误<b>共用 danger 色</b></li>
+        <li>预算 80% 阈值色 <code>#F59E0B</code> 硬编码在模板内联 style，无对应 token</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>1.3 字号 / 圆角 / 阴影：无档位约束</h3>
+  <div class="grid g3">
+    <div class="card"><h4 style="margin-top:0">字号 <span class="b b-fail">20 档</span></h4>
+      <div style="font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums">18 · 20 · 22 · 24 · 26 · 28 · 30 · 32 · 34 · 36 · 38 · 40 · 44 · 48 · 52 · 56 · 60 · 68 · 72 · 84 rpx</div>
+      <div class="legend-note">最小 18rpx = <b>9px</b>，低于 iOS/Android 可读下限；相邻档位 24→26→28 差异肉眼不可辨，等于无效分档</div></div>
+    <div class="card"><h4 style="margin-top:0">圆角 <span class="b b-fail">21 档</span></h4>
+      <div style="font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums">5 · 6 · 8 · 16 · 18 · 20 · 22 · 24 · 26 · 28 · 30 · 32 · 34 · 36 · 38 · 40 · 44 · 52 · 56 · 70 · 99 · 240 rpx</div>
+      <div class="legend-note">同一层级的卡片出现 24/26/28/30/32/36 六种圆角；<code>99rpx</code>（全圆）与定值混用无规则</div></div>
+    <div class="card"><h4 style="margin-top:0">阴影 <span class="b b-warn">10 种</span></h4>
+      <div style="font-size:12px;color:var(--ink-2)">0.05 / 0.07 两种几乎相同的卡片投影并存；另有 4 种主色发光（0.3 / 0.38 / 0.4 / 0.6）与 2 种深色卡投影</div>
+      <div class="legend-note">无 elevation 层级概念，无法表达"谁在上面"</div></div>
+  </div>
+</section>
+
+<!-- ============ 2. 无障碍 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>无障碍合规审计</h2></div>
+  <p class="sec-desc">按 WCAG 2.1 对比度公式计算（相对亮度 → <code>(L1+0.05)/(L2+0.05)</code>）。AA 要求：正文 4.5:1、大文本（≥18.66px bold 或 ≥24px）3:1。</p>
+
+  <h3>2.1 对比度实测</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>场景</th><th>前景 / 背景</th><th class="num">对比度</th><th class="num">AA 4.5</th><th class="num">AA 3.0</th></tr></thead>
+    <tbody>
+      <tr><td>正文 <code>#1A1D1F</code> on 白</td><td><span class="sw" style="background:#1A1D1F"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio">16.94:1</td><td class="num"><span class="b b-pass">PASS</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+      <tr><td>次要 <code>#6B7280</code> on 白</td><td><span class="sw" style="background:#6B7280"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio">4.83:1</td><td class="num"><span class="b b-pass">PASS</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+      <tr style="background:#FEF7F7"><td><b>弱化 <code>#9CA3AF</code> on 白</b>（全站次级文字）</td><td><span class="sw" style="background:#9CA3AF"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio" style="color:var(--danger)">2.54:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr style="background:#FEF7F7"><td>弱化 <code>#9CA3AF</code> on 页面底 <code>#F4F6F8</code></td><td><span class="sw" style="background:#9CA3AF"></span>on <span class="sw" style="background:#F4F6F8"></span></td><td class="num ratio" style="color:var(--danger)">2.34:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr><td>输入框占位符 <code>#9CA3AF</code> on <code>#F7F9FA</code></td><td><span class="sw" style="background:#9CA3AF"></span>on <span class="sw" style="background:#F7F9FA"></span></td><td class="num ratio" style="color:var(--danger)">2.40:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr style="background:#FEF7F7"><td><b>主按钮 白字 on <code>#12B981</code></b>（全站 8 处）</td><td><span class="sw" style="background:#FFF"></span>on <span class="sw" style="background:#12B981"></span></td><td class="num ratio" style="color:var(--danger)">2.54:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr><td>链接/选中文字 <code>#0D9E6D</code> on 白（12px 小字）</td><td><span class="sw" style="background:#0D9E6D"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio" style="color:var(--danger)">3.43:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+      <tr style="background:#FEF7F7"><td><b>收入金额 <code>#F97316</code> on 白</b></td><td><span class="sw" style="background:#F97316"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio" style="color:var(--danger)">2.80:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr><td>危险文字 <code>#E5484D</code> on 白（删除按钮）</td><td><span class="sw" style="background:#E5484D"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio" style="color:var(--danger)">3.91:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+      <tr><td>警告 <code>#D97706</code> on 白（二维码提示）</td><td><span class="sw" style="background:#D97706"></span>on <span class="sw" style="background:#FFF"></span></td><td class="num ratio" style="color:var(--danger)">3.19:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+      <tr style="background:#FEF7F7"><td><b>结余卡</b> <code>#DFF8EC</code> on 渐变亮端 <code>#0EA371</code></td><td><span class="sw" style="background:#DFF8EC"></span>on <span class="sw" style="background:#0EA371"></span></td><td class="num ratio" style="color:var(--danger)">2.89:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr><td>结余卡 白 85% 透明 on <code>#0EA371</code></td><td><span class="sw" style="background:#DBF1EA"></span>on <span class="sw" style="background:#0EA371"></span></td><td class="num ratio" style="color:var(--danger)">2.74:1</td><td class="num"><span class="b b-fail">FAIL</span></td><td class="num"><span class="b b-fail">FAIL</span></td></tr>
+      <tr><td>资产卡 白 70% on <code>#1F2937</code></td><td><span class="sw" style="background:#BEBFC3"></span>on <span class="sw" style="background:#1F2937"></span></td><td class="num ratio">7.95:1</td><td class="num"><span class="b b-pass">PASS</span></td><td class="num"><span class="b b-pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="note danger"><b>最严重的一条：</b>白字 on 主色 <code>#12B981</code> 仅 <b>2.54:1</b>。这意味着全站所有主按钮（保存 / 确定 / 记一笔 FAB）、所有选中态胶囊、所有键盘确认键的文字都不合格——而它们恰恰是转化路径上最关键的控件。次要问题：弱化文字 <code>#9CA3AF</code> 覆盖了该 App 绝大部分"说明性信息"（账单副标题、日期、图例、统计数值标签），在户外光线下基本不可读。</div>
+
+  <h3>2.2 触控目标（WCAG 2.5.5 建议 ≥44×44px）</h3>
+  <p class="sec-desc">换算基准：750rpx 设计宽 / 375pt 屏 → <code>1rpx = 0.5px</code>，<b>44px = 88rpx</b>。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>控件</th><th>位置</th><th class="num">实测尺寸</th><th class="num">换算</th><th>风险</th></tr></thead>
+    <tbody>
+      <tr><td>删除成员 <code>.fam-del</code></td><td>mine.vue:1177</td><td class="num">60×60rpx</td><td class="num">30×30px</td><td><span class="b b-p0">P0</span> 破坏性操作，误触代价高</td></tr>
+      <tr><td>弹层关闭 <code>.close-btn</code></td><td>mine.vue:1364</td><td class="num">60×60rpx</td><td class="num">30×30px</td><td><span class="b b-p0">P0</span> 与另 3 处的 76rpx 不一致</td></tr>
+      <tr><td>日历日期 <code>.cal-day</code></td><td>MonthCalendar.vue:76</td><td class="num">68×68rpx</td><td class="num">34×34px</td><td><span class="b b-p1">P1</span> 7×5 密集网格，误选率高</td></tr>
+      <tr><td>返回按钮 <code>.nav-back</code></td><td>NavBar.vue:35</td><td class="num">64×64rpx</td><td class="num">32×32px</td><td><span class="b b-p1">P1</span> 二级页唯一出口</td></tr>
+      <tr><td>颜色选择 <code>.color-dot</code></td><td>mine.vue:1262</td><td class="num">60×60rpx</td><td class="num">30×30px</td><td><span class="b b-p1">P1</span> 含 6rpx 边框，实际更小</td></tr>
+      <tr><td>月份箭头 <code>.month-arrow</code></td><td>bills/calendar</td><td class="num">≈96×48rpx</td><td class="num">48×24px</td><td><span class="b b-p1">P1</span> 高度不足，且无 hover-class</td></tr>
+      <tr><td>类型 Tab <code>.type-tab</code></td><td>bills.vue:217</td><td class="num">≈70rpx 高</td><td class="num">35px</td><td><span class="b b-p1">P1</span> 高频切换</td></tr>
+      <tr><td>关系 Chip <code>.chip</code></td><td>mine.vue:1238</td><td class="num">≈76rpx 高</td><td class="num">38px</td><td><span class="b b-p2">P2</span> 接近达标</td></tr>
+      <tr><td>首页头像 <code>.avatar</code></td><td>home.vue:245</td><td class="num">76×76rpx</td><td class="num">38×38px</td><td><span class="b b-p2">P2</span></td></tr>
+      <tr><td>导入勾选 <code>.mi-check</code></td><td>mine.vue:1506</td><td class="num">44×44rpx</td><td class="num">22×22px</td><td><span class="b b-p1">P1</span> 单选控件，仅为标准的 1/4</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>2.3 动效与降低动效偏好</h3>
+  <ul class="clean">
+    <li><code>.fab</code> 使用 <code>breathe</code> <b>无限循环</b>阴影动画（0.38→0.6 透明度、48→64rpx 模糊半径）——持续触发阴影重绘，中低端安卓机型掉帧与耗电明显。</li>
+    <li>首页单屏同时并发 5 组入场动画（结余卡 fade-up / 4 个快捷卡延迟 pop-in / 预算卡 fade-up / 账单组 fade-up），首次渲染有 0.5s+ 的"内容跳动期"。</li>
+    <li>全局<b>无任何</b> <code>@media (prefers-reduced-motion: reduce)</code> 兜底（App.vue 定义 7 组 keyframes，0 组降级）。</li>
+  </ul>
+</section>
+
+<!-- ============ 3. 复用度 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>组件与复用度审计</h2></div>
+
+  <h3>3.1 跨文件重复统计（含 mine.vue 内部重复）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>样式块</th><th class="num">出现文件数</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>.page</code> / <code>.scroll</code> / <code>.scroll-inner</code></td><td class="num">9</td><td>页面骨架三件套，每页重写一遍</td></tr>
+      <tr><td><code>.head</code> / <code>.title</code> / <code>.sub</code></td><td class="num">7 / 7 / 6</td><td>页面标题区，参数略有出入</td></tr>
+      <tr><td><code>.overlay</code> / <code>.backdrop</code> / <code>.sheet</code></td><td class="num">5</td><td>弹层三件套，且参数不一致（见 3.2）</td></tr>
+      <tr><td><code>.save-btn</code> / <code>.close-btn</code> / <code>.field-label</code> / <code>.input</code></td><td class="num">4</td><td>表单原子控件</td></tr>
+      <tr style="background:#FEF9F2"><td><code>.entry</code> / <code>.e-main</code> / <code>.e-name</code> / <code>.e-sub</code> / <code>.e-amount</code> / <code>.exp</code> / <code>.inc</code></td><td class="num">3</td><td><b>账单行整套 CSS ≈90 行 × 3</b>（home / bills / calendar）</td></tr>
+      <tr><td><code>catOf()</code> / <code>accOf()</code> / <code>famOf()</code> / <code>groupSum()</code></td><td class="num">3</td><td>同名的 4 个 helper 函数复制 3 份</td></tr>
+      <tr><td><code>.add-btn</code> / <code>.chips</code> / <code>.chip</code> / <code>.color-row</code> / <code>.color-dot</code></td><td class="num">3 / 2 / 2 / 2 / 2</td><td>表单控件</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>3.2 同一组件，两种尺寸 —— 一致性破口</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>组件</th><th>变体 A</th><th>变体 B</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr><td><code>.close-btn</code></td><td><b>76rpx</b>（AddEntrySheet / TransferSheet / budget）</td><td><b>60rpx</b>（mine.vue 全部 4 个弹层）</td><td>相同功能两种大小，关闭图标字号 52 / 40rpx 也分裂</td></tr>
+      <tr><td>弹层容器 <code>.sheet</code></td><td><b>全屏</b> <code>height:100%</code> + 右上 ×（AddEntrySheet）</td><td><b>半屏</b> <code>max-height:90%</code> + handle 条（mine / accounts）</td><td>两套范式；关闭入口一个在右上、一个只能点遮罩</td></tr>
+      <tr><td>FAB <code>.fab</code></td><td>home：渐变 + breathe 无限动画</td><td>bills：纯色 <code>#12B981</code> + 静态阴影</td><td>同屏同类控件两种样式</td></tr>
+      <tr><td>卡片列表间距</td><td>home <code>32rpx</code></td><td>accounts <code>20rpx</code> / mine <code>16rpx</code></td><td>同类列表三种节奏</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b>半屏弹层的关闭隐患：</b>mine.vue 的"添加家庭成员 / 添加分类"表单弹层<b>没有关闭按钮</b>，只能点遮罩。用户输入一半误触遮罩 → 内容静默丢失，无二次确认。这是可复现的数据丢失路径。</div>
+</section>
+
+<!-- ============ 4. 缺陷清单 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>关键体验缺陷清单</h2></div>
+
+  <h3>P0 · 阻断级（上线前必须修）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32px">#</th><th>问题</th><th>位置</th><th>为什么是 P0</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>主按钮白字对比度 2.54:1</b></td><td>全站 8 处 <code>.save-btn</code> / <code>.save-key</code> / <code>.fab</code> / <code>.type-tab-sel</code></td><td>主转化路径文字不合规，户外/弱视用户不可读</td></tr>
+      <tr><td>2</td><td><b>弱化文字 #9CA3AF 仅 2.34–2.54:1</b></td><td>全站次级信息（约 90 处）</td><td>账单副标题、日期、图例、统计标签全部受影响</td></tr>
+      <tr><td>3</td><td><b>收入金额 #F97316 仅 2.80:1</b></td><td><code>.inc</code> / <code>.sum-val-inc</code></td><td>金额是本 App 的核心信息，不可读等于失效</td></tr>
+      <tr><td>4</td><td><b>预算进度环不表达进度</b></td><td>budget.vue:13 <code>.ring</code></td><td>用一圈纯色 border 表示百分比，<b>12% 与 100% 视觉完全相同</b>，属于功能性视觉欺骗</td></tr>
+      <tr><td>5</td><td><b>环图中心数字与扇区语义矛盾</b></td><td>stats.vue:76 + DonutChart.vue</td><td>分类只取 Top5（<code>.slice(0,5)</code>）后内部重新归一，扇区占比之和 = 100%，但中心显示的是<b>全部支出</b>——两个数字来自不同分母</td></tr>
+      <tr><td>6</td><td><b>破坏性操作触控目标仅 30px</b></td><td>mine.vue <code>.fam-del</code> 60rpx / <code>.close-btn</code> 60rpx</td><td>删除与关闭不可撤销，误触代价高</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><b>P0-4 示意</b> —— 当前实现 vs 正确实现：</div>
+  <div class="card"><div class="demo">
+    <div class="demo-box">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#12B981" stroke-width="12"/>
+        <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#16181A">12%</text>
+        <text x="60" y="76" text-anchor="middle" font-size="10" fill="#616B78">已使用</text>
+      </svg>
+      <div class="cap">实际使用 12%</div><div class="bad-label">✕ 显示为满环</div>
+    </div>
+    <div class="demo-box">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#047857" stroke-width="12"/>
+        <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#16181A">100%</text>
+        <text x="60" y="76" text-anchor="middle" font-size="10" fill="#616B78">已使用</text>
+      </svg>
+      <div class="cap">实际超支 100%</div><div class="bad-label">✕ 与 12% 视觉相同</div>
+    </div>
+    <div class="demo-box">
+      <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="12% 进度环示例">
+        <g transform="rotate(-90 60 60)">
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#E4E7EB" stroke-width="12"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#047857" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="33.2 276.5" stroke-dashoffset="0"/>
+        </g>
+        <text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#16181A">12%</text>
+        <text x="60" y="76" text-anchor="middle" font-size="10" fill="#616B78">已使用</text>
+      </svg>
+      <div class="cap">conic-gradient / dasharray 方案</div><div class="good-label">✓ 进度真实可见</div>
+    </div>
+  </div></div>
+
+  <h3>P1 · 重要（本迭代内修）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32px">#</th><th>问题</th><th>位置</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td>7</td><td>设计令牌 0 消费，42 个色值硬编码</td><td>全站</td><td>见第 05 节令牌方案</td></tr>
+      <tr><td>8</td><td>账单行三份复制（CSS + 4 个 helper）</td><td>home / bills / calendar</td><td>抽 <code>EntryRow.vue</code> + <code>useEntryMeta()</code>，回收 ≈180 行</td></tr>
+      <tr><td>9</td><td>页面骨架 9 份复制</td><td>全部页面</td><td>抽 <code>PageShell.vue</code>（含 status-bar 与安全区）</td></tr>
+      <tr><td>10</td><td>字号 20 档 / 圆角 21 档 / 阴影 10 种</td><td>全站</td><td>收敛为 9 / 6 / 4 档</td></tr>
+      <tr><td>11</td><td>弹层两套范式，关闭方式不一致</td><td>AddEntrySheet vs mine 弹层</td><td>统一 <code>AppSheet.vue</code>：handle + 关闭按钮 + 遮罩，<b>有未保存内容时遮罩点击触发确认</b></td></tr>
+      <tr><td>12</td><td>日历红点 = 支&gt;收，与 danger 色（删除/错误）语义冲突</td><td>MonthCalendar.vue:106</td><td>改用橙 <code>--income</code> 表示"支&gt;收"，或改为柱高/深浅而非色相</td></tr>
+      <tr><td>13</td><td>转账账户靠循环点击切换，无列表/余额/校验</td><td>TransferSheet.vue:13-28</td><td>改为 picker 或横向账户选择列表，显示余额，转出=转入时禁用确定</td></tr>
+      <tr><td>14</td><td>分类网格 <code>width:23%</code> + <code>gap:16rpx</code> 溢出</td><td>AddEntrySheet.vue:382</td><td>改 <code>width: calc((100% - 48rpx) / 4)</code>（keypad 已用正确写法，此处遗漏）</td></tr>
+      <tr><td>15</td><td>mine 页加载态为完全空白</td><td>mine.vue:3 <code>&lt;view v-if="!s.ready" class="center" /&gt;</code></td><td>补骨架屏；home 仅一行文案，同样需补</td></tr>
+      <tr><td>16</td><td>柱状图 0 值仍渲染 12rpx 底色</td><td>stats.vue:32</td><td>0 值时柱体透明或隐藏，避免"看起来有数据"</td></tr>
+      <tr><td>17</td><td>tabBar 5 项纯文字无图标，height 60px 偏高</td><td>pages.json:69</td><td>复用 <code>GradientIcon</code> 或补 iconPath；高度降到 52–56px，5 项文字在 320px 屏仅 64px/项</td></tr>
+      <tr><td>18</td><td>FAB 定位缺少 <code>position: relative</code> 参照</td><td>home.vue:199 / 514</td><td><code>.page</code> 未设 relative，<code>.fab</code> 用 absolute + <code>bottom:48rpx</code>（&lt; tabBar 120rpx），存在被 tabBar 遮挡/定位漂移风险，建议显式声明并用 <code>env(safe-area-inset-bottom)</code></td></tr>
+      <tr><td>19</td><td>金额数字未启用等宽数字</td><td>全站列表</td><td>加 <code>font-variant-numeric: tabular-nums</code>，消除列表数字纵向跳动</td></tr>
+      <tr><td>20</td><td>首页 FAB 无限 breathe 动画 + 大半径阴影</td><td>App.vue:66 / home.vue:525</td><td>改为静态阴影或降频；补 <code>prefers-reduced-motion</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>P2 · 优化（规划项）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th style="width:32px">#</th><th>问题</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td>21</td><td>无深色模式，颜色全部写死在 scoped 样式</td><td>令牌化后可低成本支持 <code>[data-theme="dark"]</code></td></tr>
+      <tr><td>22</td><td>缺加载 / 空 / 错误三态规范</td><td>统一 <code>EmptyState</code> / <code>Skeleton</code> 组件与文案</td></tr>
+      <tr><td>23</td><td>无组件文档与 handoff 规范</td><td>补 <code>components/README.md</code>：props 表 + 尺寸标注 + 状态说明</td></tr>
+      <tr><td>24</td><td>导入流程用 <code>showModal({editable})</code> 粘贴长 CSV</td><td>改为独立文本域页面/弹层，支持文件直选</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 5. 令牌方案 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>优化方案：新版设计令牌</h2></div>
+  <p class="sec-desc">下面每一个色值都经 WCAG 对比度公式实测。<b>同一色相按用途拆分为三个变量</b>——这是解决"主色既要当填充又要放白字"矛盾的关键：装饰用亮色、文字用中深色、按钮底用深色。</p>
+
+  <h3>5.1 颜色令牌</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>令牌</th><th>值</th><th>对比度</th><th>用途</th><th>相对现状</th></tr></thead>
+    <tbody>
+      <tr><td><code>--ink-1</code></td><td><span class="sw" style="background:#16181A"></span><code>#16181A</code></td><td class="num">17.80:1</td><td>正文、金额、标题</td><td>≈ 原 #1A1D1F（16.94）</td></tr>
+      <tr><td><code>--ink-2</code></td><td><span class="sw" style="background:#5B6472"></span><code>#5B6472</code></td><td class="num">5.98:1</td><td>次要文字</td><td>原 #6B7280（4.83）</td></tr>
+      <tr><td><code>--ink-3</code></td><td><span class="sw" style="background:#616B78"></span><code>#616B78</code></td><td class="num">5.41:1</td><td>弱化文字、时间戳、图例</td><td><b>替换 #9CA3AF（2.34 ✕）</b></td></tr>
+      <tr><td><code>--ink-disabled</code></td><td><span class="sw" style="background:#8A929E"></span><code>#8A929E</code></td><td class="num">3.14:1</td><td><b>仅</b>禁用态 / 装饰，禁止承载正文</td><td>新增档位</td></tr>
+      <tr style="background:#F2FBF7"><td><code>--primary</code></td><td><span class="sw" style="background:#12B981"></span><code>#12B981</code></td><td class="num">—</td><td><b>仅装饰</b>：图表填充、渐变、图标、进度条</td><td>保留品牌色</td></tr>
+      <tr style="background:#F2FBF7"><td><code>--primary-text</code></td><td><span class="sw" style="background:#0B7F58"></span><code>#0B7F58</code></td><td class="num">5.01:1</td><td>绿色文字 / 链接 / 选中标签（浅绿底 4.67 ✓）</td><td><b>替换 #0D9E6D（3.43 ✕）</b></td></tr>
+      <tr style="background:#F2FBF7"><td><code>--primary-solid</code></td><td><span class="sw" style="background:#047857"></span><code>#047857</code></td><td class="num">5.48:1</td><td><b>按钮底色</b>（承载白字）</td><td><b>替换 #12B981（2.54 ✕）</b></td></tr>
+      <tr><td><code>--expense</code></td><td><span class="sw" style="background:#16181A"></span><code>#16181A</code></td><td class="num">17.80:1</td><td>支出金额（同 ink-1，语义独立）</td><td>保留</td></tr>
+      <tr><td><code>--income</code></td><td><span class="sw" style="background:#C2410C"></span><code>#C2410C</code></td><td class="num">5.18:1</td><td>收入金额文字</td><td><b>替换 #F97316（2.80 ✕）</b></td></tr>
+      <tr><td><code>--income-soft</code></td><td><span class="sw" style="background:#F97316"></span><code>#F97316</code></td><td class="num">—</td><td>收入图表填充 / 图标底（不承载文字）</td><td>降级为装饰色</td></tr>
+      <tr><td><code>--danger</code></td><td><span class="sw" style="background:#C4292E"></span><code>#C4292E</code></td><td class="num">5.67:1</td><td>删除文字与按钮（白字 5.67 ✓）</td><td><b>替换 #E5484D（3.91 ✕）</b></td></tr>
+      <tr><td><code>--warning</code></td><td><span class="sw" style="background:#B45309"></span><code>#B45309</code></td><td class="num">5.02:1</td><td>预算 80% 阈值、超支提示</td><td><b>替换 #F59E0B（2.15 ✕）</b></td></tr>
+      <tr><td><code>--line</code> / <code>--surface-2</code></td><td><span class="sw" style="background:#E4E7EB"></span><code>#E4E7EB</code> / <span class="sw" style="background:#F8F9FB"></span><code>#F8F9FB</code></td><td class="num">—</td><td>分隔线 / 次级底</td><td>合并原 #EDEFF2 / #F7F9FA / #F1F4F6</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>结余卡渐变修正</h4>
+  <p style="font-size:13px;color:var(--ink-2)">原渐变亮端 <code>#0EA371</code> 上白字仅 3.23:1。收窄明度区间后，<b>三个端点全部达标</b>：</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>端点</th><th>原值</th><th class="num">原白字对比度</th><th>新值</th><th class="num">新白字对比度</th></tr></thead>
+    <tbody>
+      <tr><td>起点</td><td><span class="sw" style="background:#05372A"></span><code>#05372A</code></td><td class="num">13.24:1 ✓</td><td><span class="sw" style="background:#05372A"></span><code>#05372A</code></td><td class="num">13.24:1 ✓</td></tr>
+      <tr><td>中点</td><td><span class="sw" style="background:#07523D"></span><code>#07523D</code></td><td class="num">9.20:1 ✓</td><td><span class="sw" style="background:#07523D"></span><code>#07523D</code></td><td class="num">9.20:1 ✓</td></tr>
+      <tr style="background:#FEF7F7"><td>终点</td><td><span class="sw" style="background:#0EA371"></span><code>#0EA371</code></td><td class="num" style="color:var(--danger)">3.23:1 ✕</td><td><span class="sw" style="background:#0B5E46"></span><code>#0B5E46</code></td><td class="num">7.77:1 ✓</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">同时把 <code>.b-label</code> / <code>.b-item-label</code> 的 <code>opacity:0.85</code> 去掉（透明度会把 13:1 的白字拉到 2.74:1），改用 <code>--ink-3</code> 语义的浅绿 <code>#BCD9CF</code> 或直接纯白 + 字号区分层级。</div>
+
+  <h3>5.2 字号档位（20 档 → 9 档）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>令牌</th><th class="num">rpx</th><th class="num">px@375</th><th>字重</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>fs-1</code></td><td class="num">22</td><td class="num">11</td><td>600</td><td>角标、徽章（<b>正文禁用</b>）</td></tr>
+      <tr><td><code>fs-2</code></td><td class="num">24</td><td class="num">12</td><td>400/600</td><td>辅助说明、时间戳、图例</td></tr>
+      <tr><td><code>fs-3</code></td><td class="num">28</td><td class="num">14</td><td>400</td><td>正文、列表标题、输入</td></tr>
+      <tr><td><code>fs-4</code></td><td class="num">30</td><td class="num">15</td><td>700</td><td>列表金额</td></tr>
+      <tr><td><code>fs-5</code></td><td class="num">32</td><td class="num">16</td><td>600</td><td>卡片标题、弹层标题</td></tr>
+      <tr><td><code>fs-6</code></td><td class="num">36</td><td class="num">18</td><td>700</td><td>区块标题</td></tr>
+      <tr><td><code>fs-7</code></td><td class="num">44</td><td class="num">22</td><td>800</td><td>页面大标题</td></tr>
+      <tr><td><code>fs-8</code></td><td class="num">56</td><td class="num">28</td><td>800</td><td>卡片主金额</td></tr>
+      <tr><td><code>fs-9</code></td><td class="num">84</td><td class="num">42</td><td>800</td><td>键盘输入大金额</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">字重同步收敛为 <b>400 / 600 / 700 / 800</b> 四级（现状混用 500/600/700/800 且 <code>.menu-title</code> 用 500 与全局不一致）。原 18rpx(9px)、20rpx(10px) 全部上提到 22–24rpx。</div>
+
+  <h3>5.3 间距 / 圆角 / 阴影</h3>
+  <div class="grid g3">
+    <div class="card"><h4 style="margin-top:0">间距（4px 基准）</h4>
+      <div style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-2)">4 · 8 · 12 · 16 · 24 · 32 · 40 · 48 · 64 px<br><span style="color:var(--ink-disabled)">对应 rpx：8 / 16 / 24 / 32 / 48 / 64 / 80 / 96 / 128</span></div>
+      <div class="legend-note">现状为 12/14/16/18/20/24/26/28… 共 20+ 个裸值</div></div>
+    <div class="card"><h4 style="margin-top:0">圆角（6 档）</h4>
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-top:8px">
+        <span style="width:26px;height:26px;background:#047857;border-radius:6px"></span>
+        <span style="width:30px;height:30px;background:#047857;border-radius:9px"></span>
+        <span style="width:34px;height:34px;background:#047857;border-radius:12px"></span>
+        <span style="width:38px;height:38px;background:#047857;border-radius:16px"></span>
+        <span style="width:42px;height:42px;background:#047857;border-radius:24px"></span>
+        <span style="width:46px;height:46px;background:#047857;border-radius:50%"></span>
+      </div>
+      <div class="legend-note">6 / 9 / 12 / 16 / 24 px / <code>999</code>（全圆）。卡片统一 16px，弹层 24px</div></div>
+    <div class="card"><h4 style="margin-top:0">阴影（4 档）</h4>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">
+        <div style="height:30px;background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(22,24,26,.05)"></div>
+        <div style="height:30px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(22,24,26,.07)"></div>
+        <div style="height:30px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(22,24,26,.10)"></div>
+        <div style="height:30px;background:#047857;border-radius:8px;box-shadow:0 8px 20px rgba(4,120,87,.28)"></div>
+      </div>
+      <div class="legend-note">sm 静止卡片 / md 可点击 / lg 弹层浮起 / glow 主色按钮</div></div>
+  </div>
+
+  <h3>5.4 落地代码</h3>
+  <h4><code>uni.scss</code>（替换现有文件）</h4>
+<pre><span class="c">/* 随手记 Design Tokens —— 每个 .vue 自动注入 */</span>
+<span class="c">/* 色值均经 WCAG 对比度实测，修改前请重新验算 */</span>
+
+<span class="c">// ---- 中性 ----</span>
+<span class="k">$ink-1</span>: <span class="v">#16181A</span>;   <span class="c">// 17.80:1  正文/金额</span>
+<span class="k">$ink-2</span>: <span class="v">#5B6472</span>;   <span class="c">//  5.98:1  次要</span>
+<span class="k">$ink-3</span>: <span class="v">#616B78</span>;   <span class="c">//  5.41:1  弱化</span>
+<span class="k">$ink-disabled</span>: <span class="v">#8A929E</span>; <span class="c">//  3.14:1  仅禁用/装饰，禁止正文</span>
+
+<span class="c">// ---- 品牌绿（按用途三分）----</span>
+<span class="k">$primary</span>:       <span class="v">#12B981</span>; <span class="c">// 仅装饰：图表/渐变/图标</span>
+<span class="k">$primary-text</span>:  <span class="v">#0B7F58</span>; <span class="c">//  5.01:1  绿字/链接/选中标签</span>
+<span class="k">$primary-solid</span>: <span class="v">#047857</span>; <span class="c">//  5.48:1  按钮底色（白字达标）</span>
+<span class="k">$primary-bg</span>:    <span class="v">#E9F6F0</span>; <span class="c">// 选中态浅绿底</span>
+
+<span class="c">// ---- 语义 ----</span>
+<span class="k">$expense</span>:      <span class="v">#16181A</span>; <span class="c">// 支出金额</span>
+<span class="k">$income</span>:       <span class="v">#C2410C</span>; <span class="c">//  5.18:1  收入金额文字</span>
+<span class="k">$income-soft</span>:  <span class="v">#F97316</span>; <span class="c">// 仅图表填充</span>
+<span class="k">$danger</span>:       <span class="v">#C4292E</span>; <span class="c">//  5.67:1  破坏性文字/按钮</span>
+<span class="k">$warning</span>:      <span class="v">#B45309</span>; <span class="c">//  5.02:1  预算阈值/超支</span>
+
+<span class="c">// ---- 底与线 ----</span>
+<span class="k">$bg</span>: <span class="v">#F4F6F8</span>;  <span class="k">$surface</span>: <span class="v">#FFFFFF</span>;  <span class="k">$surface-2</span>: <span class="v">#F8F9FB</span>;
+<span class="k">$line</span>: <span class="v">#E4E7EB</span>;  <span class="k">$line-2</span>: <span class="v">#EEF0F3</span>;
+
+<span class="c">// ---- 字号（9 档，px@375 = rpx/2）----</span>
+<span class="k">$fs-1</span>:<span class="v">22rpx</span>; <span class="k">$fs-2</span>:<span class="v">24rpx</span>; <span class="k">$fs-3</span>:<span class="v">28rpx</span>; <span class="k">$fs-4</span>:<span class="v">30rpx</span>;
+<span class="k">$fs-5</span>:<span class="v">32rpx</span>; <span class="k">$fs-6</span>:<span class="v">36rpx</span>; <span class="k">$fs-7</span>:<span class="v">44rpx</span>; <span class="k">$fs-8</span>:<span class="v">56rpx</span>; <span class="k">$fs-9</span>:<span class="v">84rpx</span>;
+
+<span class="c">// ---- 间距（4px 基准）----</span>
+<span class="k">$sp-1</span>:<span class="v">8rpx</span>;  <span class="k">$sp-2</span>:<span class="v">16rpx</span>; <span class="k">$sp-3</span>:<span class="v">24rpx</span>; <span class="k">$sp-4</span>:<span class="v">32rpx</span>;
+<span class="k">$sp-6</span>:<span class="v">48rpx</span>; <span class="k">$sp-8</span>:<span class="v">64rpx</span>; <span class="k">$sp-10</span>:<span class="v">80rpx</span>; <span class="k">$sp-12</span>:<span class="v">96rpx</span>;
+
+<span class="c">// ---- 圆角 ----</span>
+<span class="k">$r-sm</span>:<span class="v">12rpx</span>; <span class="k">$r-md</span>:<span class="v">18rpx</span>; <span class="k">$r-lg</span>:<span class="v">24rpx</span>; <span class="k">$r-xl</span>:<span class="v">32rpx</span>; <span class="k">$r-2xl</span>:<span class="v">48rpx</span>; <span class="k">$r-full</span>:<span class="v">999rpx</span>;
+
+<span class="c">// ---- 阴影 ----</span>
+<span class="k">$sh-sm</span>:   <span class="v">0 2rpx 4rpx rgba(22,24,26,.05)</span>;
+<span class="k">$sh-md</span>:   <span class="v">0 4rpx 16rpx rgba(22,24,26,.07)</span>;
+<span class="k">$sh-lg</span>:   <span class="v">0 16rpx 48rpx rgba(22,24,26,.10)</span>;
+<span class="k">$sh-glow</span>: <span class="v">0 16rpx 40rpx rgba(4,120,87,.28)</span>;
+
+<span class="c">// ---- 触控目标下限（WCAG 2.5.5: 44px = 88rpx）----</span>
+<span class="k">$touch-min</span>: <span class="v">88rpx</span>;</pre>
+
+  <h4>关键改动示例（home.vue 结余卡 + FAB）</h4>
+<pre><span class="c">// 修改前：渐变亮端 #0EA371 上白字仅 3.23:1</span>
+.balance { background: linear-gradient(140deg, #05372A 0%, #07523D 42%, <span class="s">#0EA371</span> 120%); }
+
+<span class="c">// 修改后：三端点白字 13.24 / 9.20 / 7.77，全部达标</span>
+.balance { background: linear-gradient(140deg, <span class="v">$grad-dark-1</span> 0%, <span class="v">$grad-dark-2</span> 42%, <span class="v">$grad-dark-3</span> 120%); }
+.b-label, .b-item-label { opacity: <span class="v">1</span>; color: <span class="v">#C9E4DA</span>; }  <span class="c">// 去掉 0.85 透明</span>
+
+<span class="c">// 修改前：白字 on #12B981 = 2.54:1，且 .page 无 relative</span>
+.fab { position: absolute; bottom: 48rpx; background: linear-gradient(145deg,#22C98C,#0D9E6D); }
+
+<span class="c">// 修改后：底色 --primary-solid（白字 5.48:1）+ 显式定位参照 + 安全区</span>
+.page { position: <span class="v">relative</span>; }
+.fab {
+  position: absolute; right: <span class="v">$sp-5</span>;
+  bottom: calc(<span class="v">$sp-8</span> + env(safe-area-inset-bottom));
+  width: <span class="v">$touch-min</span>; height: <span class="v">$touch-min</span>;
+  background: <span class="v">$primary-solid</span>; box-shadow: <span class="v">$sh-glow</span>;
+}</pre>
+</section>
+
+<!-- ============ 6. 组件重构 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>优化方案：组件重构</h2></div>
+  <p class="sec-desc">抽出 4 个组件即可回收约 640 行重复样式，并顺带修掉一批一致性问题。</p>
+
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>新组件</th><th>抽取自</th><th class="num">回收</th><th>附带修复</th></tr></thead>
+    <tbody>
+      <tr><td><code>EntryRow.vue</code><br><span style="font-size:11px;color:var(--ink-3)">账单行</span></td><td>home / bills / calendar</td><td class="num">≈180 行</td><td>统一行高与间距；金额加 <code>tabular-nums</code>；<code>catOf/accOf/famOf</code> 收敛为 <code>useEntryMeta()</code></td></tr>
+      <tr><td><code>PageShell.vue</code><br><span style="font-size:11px;color:var(--ink-3)">页面骨架</span></td><td>9 个页面</td><td class="num">≈200 行</td><td>统一 status-bar / 安全区 / 滚动容器；内置骨架屏插槽</td></tr>
+      <tr><td><code>AppSheet.vue</code><br><span style="font-size:11px;color:var(--ink-3)">统一弹层</span></td><td>5 处弹层</td><td class="num">≈180 行</td><td>统一 handle + 关闭按钮 + 遮罩；<b>脏表单遮罩点击二次确认</b>；关闭按钮统一 76rpx</td></tr>
+      <tr><td><code>AppButton.vue</code><br><span style="font-size:11px;color:var(--ink-3)">按钮</span></td><td><code>.save-btn</code> / <code>.add-btn</code> / <code>.secondary-btn</code> / <code>.del-btn</code></td><td class="num">≈80 行</td><td>4 种变体（primary / secondary / danger / dashed）× 3 尺寸；统一 <code>disabled</code> 语义（现状仅改 opacity，仍可点击）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>6.1 预算进度环 —— 正确实现</h3>
+<pre><span class="c">// 修改前：整圈纯色 border，不表达进度（P0-4）</span>
+.ring { border: 20rpx solid <span class="s">#12B981</span>; }
+
+<span class="c">// 修改后：conic-gradient 真实表达百分比</span>
+.ring {
+  background: conic-gradient(
+    <span class="v">$bar-color</span> 0turn <span class="v">var(--pct)</span>,
+    <span class="v">$line</span>       <span class="v">var(--pct)</span> 1turn
+  );
+  <span class="c">/* 内圈挖空 */</span>
+  &::after { content:""; position:absolute; inset:20rpx; border-radius:50%; background:<span class="v">$surface</span>; }
+}
+<span class="c">// 模板：--pct 由 JS 计算，色值按阈值取 --primary / --warning / --danger</span>
+<span class="c">// 注意：conic-gradient 在低版本 WebView 需降级为 SVG dasharray（DonutChart 已有先例）</span></pre>
+
+  <h3>6.2 统计环图 —— 修正分母矛盾</h3>
+  <div class="note danger"><b>P0-5 根因：</b><code>breakdown</code> 取 Top5 后，<code>DonutChart</code> 内部用 <code>data</code> 总和重新归一 → 扇区占比之和恒为 100%，但中心显示 <code>¥总支出</code> 是<b>全部</b>支出（含被丢弃的尾部分类）。用户会读到"餐饮 40% + 交通 30% + … = 100%，但总额是另一个数"。</div>
+<pre><span class="c">// 方案：Top5 + 显式"其他"聚合项，保证扇区之和 == 中心总额</span>
+const donutData = computed(() =&gt; {
+  const total = <span class="v">全部支出</span>;
+  const top = breakdown.value.slice(0, 5);
+  const rest = total - top.reduce((s,b) =&gt; s + b.amt, 0);
+  const rows = top.map(toDonutItem);
+  if (rest &gt; 0.005) rows.push({ label: <span class="s">"其他"</span>, value: rest, color: <span class="v">$ink-disabled</span> });
+  return rows;
+});
+<span class="c">// 中心文案改为「Top5 合计」或补一行「共 N 类」说明，让分母可追溯</span></pre>
+</section>
+
+<!-- ============ 7. 路线图 ============ -->
+<section>
+  <div class="sec-head"><span class="sec-num">07</span><h2>实施路线图</h2></div>
+
+  <div class="grid g3">
+    <div class="card">
+      <span class="b b-p0">阶段一 · 1–2 天</span>
+      <h4 style="margin-top:12px">合规止血</h4>
+      <ol class="plan" style="margin-top:12px">
+        <li>替换 <code>uni.scss</code> 为新版令牌</li>
+        <li>全局替换：<code>#9CA3AF</code>→<code>$ink-3</code>、<code>#12B981</code>按钮底→<code>$primary-solid</code>、<code>#F97316</code>文字→<code>$income</code>、<code>#E5484D</code>→<code>$danger</code></li>
+        <li>结余卡渐变收窄 + 去 0.85 透明</li>
+        <li>破坏性操作触控目标提到 88rpx</li>
+        <li>预算环改 conic-gradient</li>
+        <li>统计环图补"其他"聚合项</li>
+      </ol>
+      <div class="legend-note">产出：对比度全量达标，P0 清零</div>
+    </div>
+    <div class="card">
+      <span class="b b-p1">阶段二 · 3–5 天</span>
+      <h4 style="margin-top:12px">结构重构</h4>
+      <ol class="plan" style="margin-top:12px">
+        <li>抽 <code>PageShell</code> / <code>EntryRow</code> / <code>AppButton</code> / <code>AppSheet</code></li>
+        <li>9 个页面接入，删除重复样式</li>
+        <li>字号 / 圆角 / 阴影按新档位收敛</li>
+        <li>补骨架屏与空态组件</li>
+        <li><code>prefers-reduced-motion</code> 降级</li>
+        <li>FAB 定位与安全区修正</li>
+      </ol>
+      <div class="legend-note">产出：回收 ≈640 行，一致性可维护</div>
+    </div>
+    <div class="card">
+      <span class="b b-p2">阶段三 · 规划</span>
+      <h4 style="margin-top:12px">体系化</h4>
+      <ol class="plan" style="margin-top:12px">
+        <li>补组件文档与 handoff 规范</li>
+        <li>深色模式（令牌化后低成本）</li>
+        <li>tabBar 图标与高度优化</li>
+        <li>转账账户选择器重构</li>
+        <li>导入流程改独立文本域页</li>
+        <li>建立设计 QA 检查清单</li>
+      </ol>
+      <div class="legend-note">产出：可扩展的设计系统</div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:24px"><b>验证方式：</b>阶段一完成后，建议用同一份对比度脚本对全部配色组合跑一遍回归（本报告的 19 组抽样可扩充为全量）；阶段二完成后按页面逐一截图比对，重点确认 9 个页面的卡片圆角、间距节奏、金额色是否统一。</div>
+</section>
+
+<div class="foot">
+  随手记 uni-app · UI 设计评审报告 · 2026-10-02<br>
+  审计范围 17 个 .vue 文件 / 6,732 行 · 标准 WCAG 2.1 AA · 对比度按相对亮度公式实测
+</div>
+
+</div>
+</body>
+</html>

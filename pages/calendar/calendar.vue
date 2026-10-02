@@ -157,7 +157,7 @@ function openEdit(entry) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .month-row {
@@ -170,7 +170,7 @@ function openEdit(entry) {
 }
 .month-arrow {
   font-size: 48rpx;
-  color: #1a1d1f;
+  color: #241E3C;
   padding: 0 24rpx;
 }
 .month-text {
@@ -201,14 +201,14 @@ function openEdit(entry) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 6rpx;
-  background: #12b981;
+  background: #7C5CFC;
 }
 .legend-dot-exp {
-  background: #e5484d;
+  background: #FF5C7A;
 }
 .legend-text {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .sum-row {
   display: flex;
@@ -225,18 +225,18 @@ function openEdit(entry) {
   flex-direction: column;
   align-items: center;
   gap: 8rpx;
-  box-shadow: 0 4rpx 20rpx rgba(26, 29, 31, 0.05);
+  box-shadow: 0 4rpx 20rpx rgba(124, 92, 252, 0.05);
 }
 .sum-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .sum-val {
   font-size: 34rpx;
   font-weight: 800;
 }
 .sum-val-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .sec-title {
   margin: 0 8rpx 16rpx;
@@ -250,7 +250,7 @@ function openEdit(entry) {
 }
 .empty {
   font-size: 26rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   text-align: center;
   padding: 16rpx 0;
   display: block;
@@ -263,7 +263,7 @@ function openEdit(entry) {
   padding: 20rpx 0;
 }
 .entry-active {
-  background: #f6f8f7;
+  background: #F7F4FF;
   border-radius: 24rpx;
 }
 .e-main {
@@ -278,7 +278,7 @@ function openEdit(entry) {
 }
 .e-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .e-amount {
@@ -286,9 +286,9 @@ function openEdit(entry) {
   font-weight: 700;
 }
 .exp {
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 </style>

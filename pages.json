@@ -58,35 +58,45 @@
     "globalStyle": {
         "navigationBarTextStyle": "black",
         "navigationBarTitleText": "随手记",
-        "navigationBarBackgroundColor": "#F4F6F8",
-        "backgroundColor": "#F4F6F8"
+        "navigationBarBackgroundColor": "#FAF6FF",
+        "backgroundColor": "#FAF6FF"
     },
     "tabBar": {
-        "color": "#9CA3AF",
-        "selectedColor": "#0D9E6D",
+        "color": "#B3ABC9",
+        "selectedColor": "#7C5CFC",
         "backgroundColor": "#FFFFFF",
         "borderStyle": "white",
         "height": "60px",
         "list": [
             {
                 "pagePath": "pages/home/home",
-                "text": "首页"
+                "text": "首页",
+                "iconPath": "static/tabbar/home.png",
+                "selectedIconPath": "static/tabbar/home-active.png"
             },
             {
                 "pagePath": "pages/stats/stats",
-                "text": "统计"
+                "text": "统计",
+                "iconPath": "static/tabbar/stats.png",
+                "selectedIconPath": "static/tabbar/stats-active.png"
             },
             {
                 "pagePath": "pages/budget/budget",
-                "text": "预算"
+                "text": "预算",
+                "iconPath": "static/tabbar/budget.png",
+                "selectedIconPath": "static/tabbar/budget-active.png"
             },
             {
                 "pagePath": "pages/accounts/accounts",
-                "text": "账户"
+                "text": "账户",
+                "iconPath": "static/tabbar/account.png",
+                "selectedIconPath": "static/tabbar/account-active.png"
             },
             {
                 "pagePath": "pages/mine/mine",
-                "text": "我的"
+                "text": "我的",
+                "iconPath": "static/tabbar/mine.png",
+                "selectedIconPath": "static/tabbar/mine-active.png"
             }
         ]
     }

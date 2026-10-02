@@ -18,7 +18,7 @@ export default {
   emits: ["click"],
   props: {
     char: { type: String, default: "其" },
-    color: { type: String, default: "#12B981" },
+    color: { type: String, default: "#7C5CFC" },
     title: { type: String, default: "" },
     sub: { type: String, default: "" },
   },
@@ -34,10 +34,10 @@ export default {
   padding: 26rpx;
   border-bottom-width: 1rpx;
   border-bottom-style: solid;
-  border-bottom-color: #edeff2;
+  border-bottom-color: #EEE9F7;
 }
 .menu-row-active {
-  background-color: #f6f8f7;
+  background-color: #F7F4FF;
   border-radius: 24rpx;
 }
 .menu-ico {
@@ -62,11 +62,11 @@ export default {
 }
 .menu-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 2rpx;
 }
 .menu-arrow {
   font-size: 36rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 </style>

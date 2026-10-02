@@ -30,7 +30,7 @@
                 class="bar"
                 :style="{
                   height: Math.max(12, (d.total / week.max) * 180) + 'rpx',
-                  backgroundColor: i === 6 ? '#12B981' : '#D9E6E0',
+                  background: i === 6 ? 'linear-gradient(180deg, #C86DFF, #8A63FF)' : barColors[i],
                   animationDelay: (i * 70) + 'ms',
                 }"
               />
@@ -60,6 +60,7 @@ import { useBookkeeping } from "@/common/store";
 import { fmtMoney, monthLabel } from "@/common/format";
 
 const s = useBookkeeping();
+const barColors = ['#FFB347', '#FF8FB2', '#4ECDC4', '#5B8DEF', '#FF9F43', '#4ADE80'];
 
 // 分类占比（Top5）
 const breakdown = computed(() => {
@@ -113,7 +114,7 @@ function catOf(id) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -134,7 +135,7 @@ function catOf(id) {
 }
 .sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .sum-row {
@@ -154,7 +155,7 @@ function catOf(id) {
 }
 .sum-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .sum-val {
   font-size: 38rpx;
@@ -162,7 +163,7 @@ function catOf(id) {
   margin-top: 10rpx;
 }
 .sum-val-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .chart-title {
   display: flex;
@@ -177,7 +178,7 @@ function catOf(id) {
 }
 .chart-title-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .bars {
   display: flex;
@@ -196,7 +197,7 @@ function catOf(id) {
 }
 .bar-val {
   font-size: 18rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .bar {
   width: 52rpx;
@@ -206,11 +207,11 @@ function catOf(id) {
 }
 .bar-label {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .empty {
   font-size: 26rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   text-align: center;
   padding: 24rpx 0;
   display: block;
@@ -239,12 +240,12 @@ function catOf(id) {
 }
 .lg-pct {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .lg-bar {
   height: 12rpx;
   border-radius: 99rpx;
-  background: #edeff2;
+  background: #EEE9F7;
   overflow: hidden;
   margin-bottom: 8rpx;
 }
@@ -254,6 +255,6 @@ function catOf(id) {
 }
 .lg-amt {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 </style>

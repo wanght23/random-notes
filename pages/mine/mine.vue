@@ -47,14 +47,14 @@
 
         <!-- 菜单 -->
         <Card class="menu">
-          <MenuRow char="家" color="#12B981" title="家庭成员" sub="家人共同记账 · 支持导入" @click="familyOpen = true" />
-          <MenuRow char="类" color="#F59E0B" title="分类管理" sub="自定义新增 / 编辑 / 删除" @click="catMgrOpen = true" />
-          <MenuRow char="出" color="#4D9FFF" title="导出账本" sub="按月份导出 · 二维码 / 文件 / 文本" @click="exportCSV" />
+          <MenuRow char="家" color="#4ADE80" title="家庭成员" sub="家人共同记账 · 支持导入" @click="familyOpen = true" />
+          <MenuRow char="类" color="#FFB347" title="分类管理" sub="自定义新增 / 编辑 / 删除" @click="catMgrOpen = true" />
+          <MenuRow char="出" color="#5B8DEF" title="导出账本" sub="按月份导出 · 二维码 / 文件 / 文本" @click="exportCSV" />
           <MenuRow char="入" color="#7C5CF0" title="导入账本" sub="扫码 / 链接 / CSV 按月合并 · 自动去重" @click="importCSV" />
           <MenuRow char="云" color="#14B8A6" title="云同步 / 数据合并" sub="快照备份 · 数据包跨设备合并" @click="goSync" />
-          <MenuRow char="锁" color="#E5484D" title="应用锁" sub="指纹 / 面容 / 密码" @click="demo('应用锁', '原型演示')" />
-          <MenuRow char="志" color="#E5484D" title="错误日志" :sub="'运行异常记录' + (logCount ? ' · ' + logCount + ' 条' : '')" @click="openLog" />
-          <MenuRow char="关" color="#6B7280" title="关于随手记" sub="版本 1.0.1" @click="demo('随手记', 'v1.0.1 · uni-app 版')" />
+          <MenuRow char="锁" color="#FF5C7A" title="应用锁" sub="指纹 / 面容 / 密码" @click="demo('应用锁', '原型演示')" />
+          <MenuRow char="志" color="#FF5C7A" title="错误日志" :sub="'运行异常记录' + (logCount ? ' · ' + logCount + ' 条' : '')" @click="openLog" />
+          <MenuRow char="关" color="#8A84A3" title="关于随手记" sub="版本 1.0.1" @click="demo('随手记', 'v1.0.1 · uni-app 版')" />
         </Card>
 
         <text class="footer">全家数据存储于本机</text>
@@ -95,7 +95,7 @@
 
           <view v-else>
             <text class="field-label">姓名</text>
-            <input class="input" placeholder="如：老婆、儿子" placeholder-style="color:#9CA3AF" :value="famName" @input="famName = $event.detail.value" :maxlength="10" />
+            <input class="input" placeholder="如：老婆、儿子" placeholder-style="color:#B3ABC9" :value="famName" @input="famName = $event.detail.value" :maxlength="10" />
             <text class="field-label">关系</text>
             <view class="chips">
               <view
@@ -167,7 +167,7 @@
           <view v-else>
             <text class="field-label">分类名称</text>
             <view class="cat-form-row">
-              <input class="input cat-input" placeholder="如：宠物、旅行" placeholder-style="color:#9CA3AF" :value="catName" @input="catName = $event.detail.value" :maxlength="8" />
+              <input class="input cat-input" placeholder="如：宠物、旅行" placeholder-style="color:#B3ABC9" :value="catName" @input="catName = $event.detail.value" :maxlength="8" />
               <view class="save-btn cat-save" hover-class="btn-pressed" @click="addCategory">
                 <text class="save-btn-text">保存</text>
               </view>
@@ -376,7 +376,7 @@ function clearLogs() {
     title: "清空日志",
     content: "确定清空全部错误日志？",
     confirmText: "清空",
-    confirmColor: "#E5484D",
+    confirmColor: "#FF5C7A",
     success: (res) => {
       if (res.confirm) {
         clearLog();
@@ -427,7 +427,7 @@ function removeFamily(f) {
     title: "删除成员",
     content: `删除"${f.name}"？其账单将归入"我"`,
     confirmText: "删除",
-    confirmColor: "#E5484D",
+    confirmColor: "#FF5C7A",
     success: (res) => {
       if (res.confirm) s.removeFamily(f.id);
     },
@@ -456,7 +456,7 @@ function addCategory() {
     uni.showModal({ title: "提示", content: "请输入分类名称", showCancel: false });
     return;
   }
-  s.createCategory(catName.value.trim(), catType.value, "other", "#6B7280");
+  s.createCategory(catName.value.trim(), catType.value, "other", "#8A84A3");
   showCatForm.value = false;
   catName.value = "";
 }
@@ -466,7 +466,7 @@ function removeCategory(c) {
     title: "删除分类",
     content: `删除"${c.name}"？该分类下的账单将归入"其他"`,
     confirmText: "删除",
-    confirmColor: "#E5484D",
+    confirmColor: "#FF5C7A",
     success: (res) => {
       if (res.confirm) s.removeCategory(c.id);
     },
@@ -936,12 +936,12 @@ onShow(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f4f6f8;
+  background: #FAF6FF;
   padding-top: var(--status-bar-height);
 }
 .center {
   flex: 1;
-  background: #f4f6f8;
+  background: #FAF6FF;
 }
 .scroll {
   flex: 1;
@@ -961,7 +961,7 @@ onShow(() => {
 }
 .sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .profile {
@@ -975,7 +975,7 @@ onShow(() => {
   width: 112rpx;
   height: 112rpx;
   border-radius: 56rpx;
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -996,7 +996,7 @@ onShow(() => {
 }
 .profile-sub {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 6rpx;
 }
 .profile-stats {
@@ -1016,14 +1016,14 @@ onShow(() => {
 }
 .ps-label {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .db-note {
   display: flex;
   flex-direction: row;
   gap: 24rpx;
-  background: #f0f7f4;
-  border: 1rpx solid #d7ece3;
+  background: #F1EBFF;
+  border: 1rpx solid #D9CBFF;
   border-radius: 32rpx;
   padding: 26rpx;
   margin-bottom: 32rpx;
@@ -1032,13 +1032,13 @@ onShow(() => {
   width: 60rpx;
   height: 60rpx;
   border-radius: 18rpx;
-  background: #d7ece3;
+  background: #D9CBFF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .db-note-ico-char {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-size: 26rpx;
   font-weight: 700;
 }
@@ -1050,11 +1050,11 @@ onShow(() => {
 .db-note-title {
   font-size: 26rpx;
   font-weight: 700;
-  color: #0b5e46;
+  color: #5B3FD4;
 }
 .db-note-sub {
   font-size: 22rpx;
-  color: #3d7a63;
+  color: #8A84A3;
   margin-top: 6rpx;
   line-height: 34rpx;
 }
@@ -1064,7 +1064,7 @@ onShow(() => {
 .footer {
   text-align: center;
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   padding: 20rpx 0;
   display: block;
 }
@@ -1085,7 +1085,7 @@ onShow(() => {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 20, 0.45);
+  background: rgba(36, 30, 60, 0.45);
 }
 .sheet {
   position: relative;
@@ -1109,7 +1109,7 @@ onShow(() => {
   width: 80rpx;
   height: 8rpx;
   border-radius: 8rpx;
-  background: #e3e7ea;
+  background: #E8E2F4;
   align-self: center;
   margin-bottom: 24rpx;
 }
@@ -1121,18 +1121,18 @@ onShow(() => {
   display: block;
 }
 .tip-box {
-  background: #f7f9fa;
+  background: #F7F4FF;
   border-radius: 26rpx;
   padding: 22rpx;
   margin-bottom: 28rpx;
 }
 .tip-text {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #8A84A3;
   line-height: 38rpx;
 }
 .tip-bold {
-  color: #0d9e6d;
+  color: #7C5CFC;
 }
 .fam-list {
   margin-bottom: 28rpx;
@@ -1142,7 +1142,7 @@ onShow(() => {
   flex-direction: row;
   align-items: center;
   gap: 24rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   border-radius: 28rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -1171,32 +1171,32 @@ onShow(() => {
 }
 .fam-rel {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-top: 4rpx;
 }
 .fam-del {
   width: 60rpx;
   height: 60rpx;
   border-radius: 30rpx;
-  background: #fdecec;
+  background: #FFE9EF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .fam-del-text {
-  color: #e5484d;
+  color: #FF5C7A;
   font-size: 30rpx;
 }
 .fam-del-green {
-  background: #f0f9f5;
+  background: #F1EBFF;
 }
 .fam-del-green-text {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-size: 24rpx;
   font-weight: 700;
 }
 .add-btn {
-  border: 3rpx dashed #cbd5d1;
+  border: 3rpx dashed #D9CBFF;
   border-radius: 28rpx;
   padding: 26rpx;
   display: flex;
@@ -1206,27 +1206,27 @@ onShow(() => {
   margin-bottom: 20rpx;
 }
 .add-btn-pressed {
-  background: #f6f8f7;
+  background: #F7F4FF;
 }
 .add-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .field-label {
   font-size: 24rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin-bottom: 14rpx;
   font-weight: 600;
 }
 .input {
-  border: 3rpx solid #e3e7ea;
+  border: 3rpx solid #E8E2F4;
   border-radius: 26rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 32rpx;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .chips {
   display: flex;
@@ -1238,19 +1238,19 @@ onShow(() => {
 .chip {
   padding: 16rpx 28rpx;
   border-radius: 99rpx;
-  background: #f1f4f6;
+  background: #F1EBFF;
   border: 3rpx solid transparent;
 }
 .chip-sel {
-  background: #f0f9f5;
-  border-color: #bfe8d8;
+  background: #F1EBFF;
+  border-color: #D9CBFF;
 }
 .chip-text {
   font-size: 26rpx;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .chip-text-sel {
-  color: #0d9e6d;
+  color: #7C5CFC;
   font-weight: 700;
 }
 .color-row {
@@ -1266,17 +1266,17 @@ onShow(() => {
   border: 6rpx solid transparent;
 }
 .color-dot-sel {
-  border-color: #1a1d1f;
+  border-color: #241E3C;
   transform: scale(1.1);
 }
 .save-btn {
-  background: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(18, 185, 129, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
 }
 .btn-pressed {
   opacity: 0.9;
@@ -1314,12 +1314,12 @@ onShow(() => {
 .secondary-btn-text {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .type-switch {
   display: flex;
   flex-direction: row;
-  background: #f1f4f6;
+  background: #F1EBFF;
   border-radius: 24rpx;
   padding: 6rpx;
   margin-bottom: 28rpx;
@@ -1335,18 +1335,18 @@ onShow(() => {
 .type-btn-exp,
 .type-btn-inc {
   background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(26, 29, 31, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(124, 92, 252, 0.1);
 }
 .type-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .type-text-exp {
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .type-text-inc {
-  color: #f97316;
+  color: #FF8A3D;
 }
 .sheet-head {
   display: flex;
@@ -1365,22 +1365,22 @@ onShow(() => {
   width: 60rpx;
   height: 60rpx;
   border-radius: 30rpx;
-  background: #f1f4f6;
+  background: #F1EBFF;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .close-btn-pressed {
-  background: #e9edf0;
+  background: #EAE3FA;
 }
 .close-icon {
   font-size: 40rpx;
-  color: #6b7280;
+  color: #8A84A3;
   line-height: 40rpx;
   margin-top: -4rpx;
 }
 .log-item {
-  background: #f7f9fa;
+  background: #F7F4FF;
   border-radius: 24rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 16rpx;
@@ -1396,10 +1396,10 @@ onShow(() => {
 }
 .log-time {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .log-source {
-  background: #e5484d;
+  background: #FF5C7A;
   border-radius: 99rpx;
   padding: 2rpx 16rpx;
 }
@@ -1411,17 +1411,17 @@ onShow(() => {
 .log-msg {
   font-size: 26rpx;
   font-weight: 600;
-  color: #1a1d1f;
+  color: #241E3C;
   word-break: break-all;
 }
 .log-stack {
   font-size: 20rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   word-break: break-all;
   line-height: 30rpx;
 }
 .clear-btn {
-  border: 3rpx dashed #cbd5d1;
+  border: 3rpx dashed #D9CBFF;
   border-radius: 28rpx;
   padding: 24rpx;
   display: flex;
@@ -1432,43 +1432,43 @@ onShow(() => {
 .clear-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #e5484d;
+  color: #FF5C7A;
 }
 .picker-box {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  border: 3rpx solid #e3e7ea;
+  border: 3rpx solid #E8E2F4;
   border-radius: 26rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   padding: 26rpx;
   margin-bottom: 24rpx;
 }
 .picker-text {
   font-size: 30rpx;
   font-weight: 700;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .chevron {
   font-size: 32rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .stat-box {
-  background: #f0f7f4;
-  border: 1rpx solid #d7ece3;
+  background: #F1EBFF;
+  border: 1rpx solid #D9CBFF;
   border-radius: 26rpx;
   padding: 22rpx;
   margin-bottom: 28rpx;
 }
 .stat-text {
   font-size: 24rpx;
-  color: #3d7a63;
+  color: #8A84A3;
   line-height: 36rpx;
 }
 .field-tip {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
   margin: 0 0 20rpx;
   line-height: 34rpx;
   display: block;
@@ -1478,15 +1478,15 @@ onShow(() => {
   flex-direction: row;
   align-items: center;
   gap: 20rpx;
-  background: #f7f9fa;
+  background: #F7F4FF;
   border: 3rpx solid transparent;
   border-radius: 26rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
 }
 .month-item-sel {
-  background: #f0f9f5;
-  border-color: #bfe8d8;
+  background: #F1EBFF;
+  border-color: #D9CBFF;
 }
 .mi-main {
   flex: 1;
@@ -1497,11 +1497,11 @@ onShow(() => {
 .mi-month {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1a1d1f;
+  color: #241E3C;
 }
 .mi-sub {
   font-size: 22rpx;
-  color: #9ca3af;
+  color: #B3ABC9;
 }
 .mi-check {
   width: 44rpx;
@@ -1514,8 +1514,8 @@ onShow(() => {
   box-sizing: border-box;
 }
 .mi-check-sel {
-  background: #12b981;
-  border-color: #12b981;
+  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  border-color: #7C5CFC;
 }
 .mi-check-text {
   color: #ffffff;
@@ -1531,7 +1531,7 @@ onShow(() => {
 .qr-tabs {
   display: flex;
   flex-direction: row;
-  background: #f1f4f6;
+  background: #F1EBFF;
   border-radius: 24rpx;
   padding: 6rpx;
   margin-bottom: 24rpx;
@@ -1546,15 +1546,15 @@ onShow(() => {
 }
 .qr-tab-sel {
   background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(26, 29, 31, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(124, 92, 252, 0.1);
 }
 .qr-tab-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #6b7280;
+  color: #8A84A3;
 }
 .qr-tab-text-sel {
-  color: #0d9e6d;
+  color: #7C5CFC;
 }
 .qr-img {
   width: 560rpx;
@@ -1570,14 +1570,14 @@ onShow(() => {
   display: block;
   text-align: center;
   font-size: 24rpx;
-  color: #6b7280;
+  color: #8A84A3;
   margin-bottom: 12rpx;
 }
 .qr-warn {
   display: block;
   text-align: center;
   font-size: 22rpx;
-  color: #d97706;
+  color: #FF9F43;
   margin-bottom: 12rpx;
 }
 </style>

@@ -171,12 +171,14 @@ function doTransfer() {
   right: 0;
   bottom: 0;
   background: rgba(15, 23, 20, 0.45);
+  animation: fade-in 0.25s ease both;
 }
 .sheet {
   position: relative;
   background: #ffffff;
   border-radius: 52rpx 52rpx 0 0;
   padding: 20rpx 40rpx 48rpx;
+  animation: sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .sheet-head {
   display: flex;

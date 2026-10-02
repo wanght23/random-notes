@@ -265,6 +265,7 @@ function confirmDelete() {
   right: 0;
   bottom: 0;
   background: rgba(15, 23, 20, 0.45);
+  animation: fade-in 0.25s ease both;
 }
 .sheet {
   position: relative;
@@ -277,6 +278,7 @@ function confirmDelete() {
   flex-direction: column;
   overflow: hidden;
   box-sizing: border-box;
+  animation: sheet-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .sheet-head {
   display: flex;

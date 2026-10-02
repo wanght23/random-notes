@@ -74,6 +74,7 @@ function pct(value) {
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: spin-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .donut-hole {
   width: 62%;

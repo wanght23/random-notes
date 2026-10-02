@@ -19,6 +19,7 @@
 
         <!-- 结余卡片 -->
         <view class="balance">
+          <view class="balance-shine" />
           <text class="b-label">本月结余 (元)</text>
           <text class="b-amount">¥{{ fmtMoney(s.stats.balance) }}</text>
           <view class="b-row">
@@ -260,13 +261,47 @@ function famOf(id) {
   opacity: 0.8;
 }
 .balance {
-  background: linear-gradient(135deg, #10b981, #0ea371, #0b8a62);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(140deg, #05372a 0%, #07523d 42%, #0ea371 120%);
   border-radius: 44rpx;
-  padding: 40rpx;
+  padding: 44rpx 40rpx;
   margin-bottom: 32rpx;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 28rpx 60rpx rgba(16, 185, 129, 0.28);
+  box-shadow: 0 30rpx 64rpx rgba(5, 70, 52, 0.4);
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* 右上柔光斑 */
+.balance::before {
+  content: "";
+  position: absolute;
+  width: 340rpx;
+  height: 340rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 68%);
+  top: -130rpx;
+  right: -70rpx;
+}
+/* 左下绿色光斑 */
+.balance::after {
+  content: "";
+  position: absolute;
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.35) 0%, transparent 70%);
+  bottom: -120rpx;
+  left: -70rpx;
+}
+/* 顶部高光线 */
+.balance-shine {
+  position: absolute;
+  left: 44rpx;
+  right: 44rpx;
+  top: 0;
+  height: 2rpx;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
 }
 .b-label {
   font-size: 24rpx;
@@ -274,17 +309,26 @@ function famOf(id) {
   color: #ffffff;
 }
 .b-amount {
-  font-size: 60rpx;
+  font-size: 72rpx;
   font-weight: 800;
   color: #ffffff;
   margin: 12rpx 0;
   letter-spacing: -1rpx;
+  text-shadow: 0 6rpx 24rpx rgba(0, 0, 0, 0.22);
+  position: relative;
+  z-index: 1;
+}
+.b-label {
+  position: relative;
+  z-index: 1;
 }
 .b-row {
   display: flex;
   flex-direction: row;
   gap: 56rpx;
   margin-top: 8rpx;
+  position: relative;
+  z-index: 1;
 }
 .b-item {
   display: flex;
@@ -317,7 +361,12 @@ function famOf(id) {
   background: #ffffff;
   border-radius: 32rpx;
   box-shadow: 0 4rpx 16rpx rgba(26, 29, 31, 0.05);
+  animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+.q-item:nth-child(1) { animation-delay: 0.06s; }
+.q-item:nth-child(2) { animation-delay: 0.12s; }
+.q-item:nth-child(3) { animation-delay: 0.18s; }
+.q-item:nth-child(4) { animation-delay: 0.24s; }
 .q-item-pressed {
   transform: scale(0.94);
 }
@@ -341,6 +390,7 @@ function famOf(id) {
 .budget-mini {
   padding-top: 28rpx;
   padding-bottom: 28rpx;
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 .bm-row {
   display: flex;
@@ -392,6 +442,7 @@ function famOf(id) {
 }
 .entry-group {
   margin-bottom: 24rpx;
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 .eg-date {
   display: flex;
@@ -467,11 +518,11 @@ function famOf(id) {
   width: 112rpx;
   height: 112rpx;
   border-radius: 56rpx;
-  background: #12b981;
+  background: linear-gradient(145deg, #22c98c, #0d9e6d);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20rpx 48rpx rgba(18, 185, 129, 0.4);
+  animation: breathe 2.4s ease-in-out infinite;
 }
 .fab-pressed {
   transform: scale(0.9);

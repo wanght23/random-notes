@@ -31,6 +31,7 @@
                 :style="{
                   height: Math.max(12, (d.total / week.max) * 180) + 'rpx',
                   backgroundColor: i === 6 ? '#12B981' : '#D9E6E0',
+                  animationDelay: (i * 70) + 'ms',
                 }"
               />
               <text class="bar-label">{{ d.label }}</text>
@@ -146,6 +147,10 @@ function catOf(id) {
   flex: 1;
   display: flex;
   flex-direction: column;
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sum-row .sum-card:nth-child(2) {
+  animation-delay: 0.08s;
 }
 .sum-label {
   font-size: 24rpx;
@@ -196,6 +201,8 @@ function catOf(id) {
 .bar {
   width: 52rpx;
   border-radius: 16rpx;
+  transform-origin: bottom;
+  animation: grow-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .bar-label {
   font-size: 22rpx;

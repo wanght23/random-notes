@@ -45,4 +45,34 @@ page {
   color: #1a1d1f;
   font-size: 28rpx;
 }
+
+/* ===== 全局动效（炫酷版） ===== */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(28rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes spin-in {
+  from { opacity: 0; transform: rotate(-140deg) scale(0.75); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 20rpx 48rpx rgba(18, 185, 129, 0.38); }
+  50% { box-shadow: 0 22rpx 64rpx rgba(18, 185, 129, 0.6); }
+}
+@keyframes sheet-up {
+  from { transform: translateY(45%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 </style>

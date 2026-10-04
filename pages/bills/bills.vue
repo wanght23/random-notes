@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <NavBar title="账单" />
     <!-- 月份切换 + 类型筛选 -->
     <view class="toolbar">
@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed, ref } from "vue";
 import Card from "@/components/Card.vue";
 import GradientIcon from "@/components/GradientIcon.vue";
@@ -181,11 +182,11 @@ function openEdit(entry) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .toolbar {
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding: 20rpx 36rpx 8rpx;
   display: flex;
   flex-direction: column;
@@ -200,7 +201,7 @@ function openEdit(entry) {
 }
 .month-arrow {
   font-size: 48rpx;
-  color: #241E3C;
+  color: var(--c-ink);
   padding: 0 24rpx;
 }
 .month-text {
@@ -210,7 +211,7 @@ function openEdit(entry) {
 .type-tabs {
   display: flex;
   flex-direction: row;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 99rpx;
   padding: 6rpx;
 }
@@ -223,12 +224,12 @@ function openEdit(entry) {
   justify-content: center;
 }
 .type-tab-sel {
-  background: #7C5CFC;
+  background: var(--c-primary);
 }
 .type-tab-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .type-tab-text-sel {
   color: #ffffff;
@@ -253,18 +254,18 @@ function openEdit(entry) {
 }
 .sum-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .sum-val {
   font-size: 32rpx;
   font-weight: 800;
 }
 .sum-val-inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .empty {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   text-align: center;
   padding: 16rpx 0;
   display: block;
@@ -280,12 +281,12 @@ function openEdit(entry) {
 }
 .eg-date-text {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   font-weight: 600;
 }
 .eg-date-sum {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .entry {
   display: flex;
@@ -296,7 +297,7 @@ function openEdit(entry) {
   border-radius: 28rpx;
 }
 .entry-active {
-  background: #F7F4FF;
+  background: var(--c-input);
 }
 .e-main {
   flex: 1;
@@ -326,7 +327,7 @@ function openEdit(entry) {
 }
 .e-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .e-amount {
@@ -334,10 +335,10 @@ function openEdit(entry) {
   font-weight: 700;
 }
 .exp {
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .fab {
   position: absolute;
@@ -346,11 +347,11 @@ function openEdit(entry) {
   width: 112rpx;
   height: 112rpx;
   border-radius: 56rpx;
-  background: #7C5CFC;
+  background: linear-gradient(145deg, var(--c-fab1), var(--c-fab2));
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 20rpx 48rpx rgba(124, 92, 252, 0.4);
+  box-shadow: 0 20rpx 48rpx var(--c-shadow-brand);
 }
 .fab-pressed {
   transform: scale(0.9);

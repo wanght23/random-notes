@@ -37,7 +37,7 @@ const props = defineProps({
 const total = computed(() => props.data.reduce((sum, d) => sum + d.value, 0));
 
 const gradientCss = computed(() => {
-  if (total.value <= 0) return "conic-gradient(#EEE9F7 0% 100%)";
+  if (total.value <= 0) return "conic-gradient(var(--c-line) 0% 100%)";
   let acc = 0;
   const stops = [];
   for (const d of props.data) {
@@ -70,7 +70,7 @@ function pct(value) {
 }
 .donut {
   border-radius: 50%;
-  background-color: #EEE9F7; /* 低版本 WebView 不支持 conic-gradient 时的降级底色 */
+  background-color: var(--c-line); /* 低版本 WebView 不支持 conic-gradient 时的降级底色 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,7 +80,7 @@ function pct(value) {
   width: 62%;
   height: 62%;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--c-card);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -92,7 +92,7 @@ function pct(value) {
 }
 .donut-label {
   font-size: 20rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 2rpx;
 }
 .legend {
@@ -115,17 +115,17 @@ function pct(value) {
 .legend-name {
   flex: 1;
   font-size: 24rpx;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .legend-pct {
   font-size: 22rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   width: 70rpx;
   text-align: right;
 }
 .legend-amt {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   width: 150rpx;
   text-align: right;
 }

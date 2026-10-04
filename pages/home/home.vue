@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <view v-if="!s.ready" class="center">
       <text class="loading">正在加载本地账本…</text>
     </view>
@@ -59,7 +59,7 @@
               class="bar-fill"
               :style="{
                 width: Math.min(budgetPct, 100) + '%',
-                backgroundColor: budgetPct > 100 ? '#FF5C7A' : budgetPct > 80 ? '#FF9F43' : '#8A63FF',
+                backgroundColor: budgetPct > 100 ? 'var(--c-danger)' : budgetPct > 80 ? 'var(--c-warn)' : 'var(--c-b1)',
               }"
             />
           </view>
@@ -119,6 +119,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed, ref } from "vue";
 import Card from "@/components/Card.vue";
 import GradientIcon from "@/components/GradientIcon.vue";
@@ -154,7 +155,7 @@ function goProfile() {
 }
 
 const quicks = [
-  { char: "＋", label: "记一笔", bg: ["#8A63FF", "#C86DFF"], onPress: openAdd },
+  { char: "＋", label: "记一笔", bg: ["var(--c-b1)", "var(--c-b2)"], onPress: openAdd },
   { char: "⇄", label: "转账", bg: ["#5B8DEF", "#3EC5FF"], onPress: () => (transferOpen.value = true) },
   { char: "日", label: "日历", bg: ["#FFB347", "#FF7E5F"], onPress: () => uni.navigateTo({ url: "/pages/calendar/calendar" }) },
   { char: "单", label: "账单", bg: ["#A78BFA", "#7C5CF0"], onPress: () => uni.navigateTo({ url: "/pages/bills/bills" }) },
@@ -200,7 +201,7 @@ function famOf(id) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .center {
@@ -208,10 +209,10 @@ function famOf(id) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #FAF6FF;
+  background: var(--c-bg);
 }
 .loading {
-  color: #B3ABC9;
+  color: var(--c-ink3);
   font-size: 28rpx;
 }
 .scroll {
@@ -239,22 +240,22 @@ function famOf(id) {
 }
 .sub {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .avatar {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #ffffff;
+  background: var(--c-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.07);
+  box-shadow: 0 4rpx 16rpx var(--c-shadow-card);
 }
 .avatar-icon {
   font-size: 28rpx;
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 700;
 }
 .pressed {
@@ -263,13 +264,13 @@ function famOf(id) {
 .balance {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(140deg, #8A63FF 0%, #C86DFF 45%, #FF8FB2 100%);
+  background: linear-gradient(140deg, var(--c-b1) 0%, var(--c-b2) 45%, var(--c-b3) 100%);
   border-radius: 44rpx;
   padding: 44rpx 40rpx;
   margin-bottom: 32rpx;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 30rpx 64rpx rgba(138, 99, 255, 0.38);
+  box-shadow: 0 30rpx 64rpx var(--c-shadow-brand);
   animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 /* 右上柔光斑 */
@@ -342,7 +343,7 @@ function famOf(id) {
 .b-item-val {
   font-size: 28rpx;
   font-weight: 700;
-  color: #dff8ec;
+  color: rgba(255, 255, 255, 0.85);
   margin-top: 4rpx;
 }
 .quick {
@@ -358,9 +359,9 @@ function famOf(id) {
   align-items: center;
   gap: 14rpx;
   padding: 24rpx 0;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.05);
+  box-shadow: 0 4rpx 16rpx var(--c-shadow-card);
   animation: pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .q-item:nth-child(1) { animation-delay: 0.06s; }
@@ -385,7 +386,7 @@ function famOf(id) {
 }
 .q-label {
   font-size: 22rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .budget-mini {
   padding-top: 28rpx;
@@ -400,17 +401,17 @@ function famOf(id) {
 }
 .bm-label {
   font-size: 24rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .bm-val {
   font-size: 26rpx;
   font-weight: 700;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .bar {
   height: 16rpx;
   border-radius: 99rpx;
-  background: #EEE9F7;
+  background: var(--c-line);
   overflow: hidden;
 }
 .bar-fill {
@@ -430,12 +431,12 @@ function famOf(id) {
 }
 .sec-title-link {
   font-size: 24rpx;
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 600;
 }
 .empty {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   text-align: center;
   padding: 16rpx 0;
   display: block;
@@ -452,12 +453,12 @@ function famOf(id) {
 }
 .eg-date-text {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   font-weight: 600;
 }
 .eg-date-sum {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .entry {
   display: flex;
@@ -468,7 +469,7 @@ function famOf(id) {
   border-radius: 28rpx;
 }
 .entry-active {
-  background: #F7F4FF;
+  background: var(--c-input);
 }
 .e-main {
   flex: 1;
@@ -498,7 +499,7 @@ function famOf(id) {
 }
 .e-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .e-amount {
@@ -506,10 +507,10 @@ function famOf(id) {
   font-weight: 700;
 }
 .exp {
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .fab {
   position: absolute;
@@ -518,7 +519,7 @@ function famOf(id) {
   width: 112rpx;
   height: 112rpx;
   border-radius: 56rpx;
-  background: linear-gradient(145deg, #9B7BFF, #7C5CFC);
+  background: linear-gradient(145deg, var(--c-fab1), var(--c-fab2));
   display: flex;
   align-items: center;
   justify-content: center;

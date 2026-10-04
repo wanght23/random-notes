@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <NavBar title="日历" />
     <!-- 月份切换 -->
     <view class="month-row">
@@ -76,6 +76,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed, ref, watch } from "vue";
 import Card from "@/components/Card.vue";
 import GradientIcon from "@/components/GradientIcon.vue";
@@ -157,7 +158,7 @@ function openEdit(entry) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .month-row {
@@ -170,7 +171,7 @@ function openEdit(entry) {
 }
 .month-arrow {
   font-size: 48rpx;
-  color: #241E3C;
+  color: var(--c-ink);
   padding: 0 24rpx;
 }
 .month-text {
@@ -201,14 +202,14 @@ function openEdit(entry) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 6rpx;
-  background: #7C5CFC;
+  background: var(--c-primary);
 }
 .legend-dot-exp {
-  background: #FF5C7A;
+  background: var(--c-danger);
 }
 .legend-text {
   font-size: 20rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .sum-row {
   display: flex;
@@ -218,25 +219,25 @@ function openEdit(entry) {
 }
 .sum-item {
   flex: 1;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 36rpx;
   padding: 28rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8rpx;
-  box-shadow: 0 4rpx 20rpx rgba(124, 92, 252, 0.05);
+  box-shadow: 0 4rpx 20rpx var(--c-shadow-card);
 }
 .sum-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .sum-val {
   font-size: 34rpx;
   font-weight: 800;
 }
 .sum-val-inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .sec-title {
   margin: 0 8rpx 16rpx;
@@ -250,7 +251,7 @@ function openEdit(entry) {
 }
 .empty {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   text-align: center;
   padding: 16rpx 0;
   display: block;
@@ -263,7 +264,7 @@ function openEdit(entry) {
   padding: 20rpx 0;
 }
 .entry-active {
-  background: #F7F4FF;
+  background: var(--c-input);
   border-radius: 24rpx;
 }
 .e-main {
@@ -278,7 +279,7 @@ function openEdit(entry) {
 }
 .e-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .e-amount {
@@ -286,9 +287,9 @@ function openEdit(entry) {
   font-weight: 700;
 }
 .exp {
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 </style>

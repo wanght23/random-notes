@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <scroll-view scroll-y class="scroll" :show-scrollbar="false">
       <view class="scroll-inner">
         <view class="head">
@@ -30,7 +30,7 @@
                 class="bar"
                 :style="{
                   height: Math.max(12, (d.total / week.max) * 180) + 'rpx',
-                  background: i === 6 ? 'linear-gradient(180deg, #C86DFF, #8A63FF)' : barColors[i],
+                  background: i === 6 ? 'linear-gradient(180deg, var(--c-b2), var(--c-b1))' : barColors[i],
                   animationDelay: (i * 70) + 'ms',
                 }"
               />
@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed } from "vue";
 import Card from "@/components/Card.vue";
 import DonutChart from "@/components/DonutChart.vue";
@@ -114,7 +115,7 @@ function catOf(id) {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -135,7 +136,7 @@ function catOf(id) {
 }
 .sub {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .sum-row {
@@ -155,7 +156,7 @@ function catOf(id) {
 }
 .sum-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .sum-val {
   font-size: 38rpx;
@@ -163,7 +164,7 @@ function catOf(id) {
   margin-top: 10rpx;
 }
 .sum-val-inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .chart-title {
   display: flex;
@@ -178,7 +179,7 @@ function catOf(id) {
 }
 .chart-title-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .bars {
   display: flex;
@@ -197,7 +198,7 @@ function catOf(id) {
 }
 .bar-val {
   font-size: 18rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .bar {
   width: 52rpx;
@@ -207,11 +208,11 @@ function catOf(id) {
 }
 .bar-label {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .empty {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   text-align: center;
   padding: 24rpx 0;
   display: block;
@@ -240,12 +241,12 @@ function catOf(id) {
 }
 .lg-pct {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .lg-bar {
   height: 12rpx;
   border-radius: 99rpx;
-  background: #EEE9F7;
+  background: var(--c-line);
   overflow: hidden;
   margin-bottom: 8rpx;
 }
@@ -255,6 +256,6 @@ function catOf(id) {
 }
 .lg-amt {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 </style>

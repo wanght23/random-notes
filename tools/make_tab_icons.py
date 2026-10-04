@@ -1,16 +1,30 @@
 # -*- coding: utf-8 -*-
-"""生成 tabBar 图标（多巴胺风）：5 个图标 × 选中/未选中 两态 → static/tabbar/
+"""生成 tabBar 图标（多皮肤）：5 个图标 × 选中/未选中 两态 × 4 套皮肤 → static/tabbar/<skin>/
 图标语言与设计稿一致：首页=房子、统计=柱状、预算=圆环、账户=钱包、我的=人像
-未选中 #B3ABC9 / 选中 #7C5CFC；81×81 PNG（4x 绘制后降采样抗锯齿）"""
+皮肤配色与 common/theme.js 的 SKINS[].tabbar 同步；81×81 PNG（4x 绘制后降采样抗锯齿）"""
 from PIL import Image, ImageDraw
 import os
 
-OUT = r"D:\IdeaProjects\VB\suishouji-uniapp\static\tabbar"
+BASE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "static", "tabbar"))
 S = 81
 K = 4               # 超采样倍数
 W = S * K
-UN = (179, 171, 201)   # #B3ABC9
-SEL = (124, 92, 252)   # #7C5CFC
+
+# 皮肤 -> (未选中 RGB, 选中 RGB)
+SKINS = {
+    "dopamine": ((179, 171, 201), (124, 92, 252)),   # #B3ABC9 / #7C5CFC
+    "dark": ((110, 102, 139), (155, 123, 255)),      # #6E668B / #9B7BFF
+    "fresh": ((166, 186, 177), (18, 185, 129)),      # #A6BAB1 / #12B981
+    "sakura": ((201, 174, 190), (255, 111, 181)),    # #C9AEBE / #FF6FB5
+}
+
+
+def safe_path(*parts):
+    """限定输出只能落在 static/tabbar 之内"""
+    p = os.path.abspath(os.path.join(BASE, *parts))
+    if p != BASE and not p.startswith(BASE + os.sep):
+        raise ValueError("path escapes base: " + str(parts))
+    return p
 
 
 def new_canvas():
@@ -62,16 +76,20 @@ DRAWERS = {
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    for name, fn in DRAWERS.items():
-        for state, color in (("", UN), ("-active", SEL)):
-            img = new_canvas()
-            d = ImageDraw.Draw(img)
-            fn(d, color)
-            img = img.resize((S, S), Image.LANCZOS)
-            path = os.path.join(OUT, f"{name}{state}.png")
-            img.save(path)
-            print("wrote", path)
+    for skin, (un, sel) in SKINS.items():
+        out_dir = safe_path(skin)
+        os.makedirs(out_dir, exist_ok=True)
+        for name, fn in DRAWERS.items():
+            for state, color in (("", un), ("-active", sel)):
+                img = new_canvas()
+                d = ImageDraw.Draw(img)
+                fn(d, color)
+                img = img.resize((S, S), Image.LANCZOS)
+                path = os.path.join(out_dir, f"{name}{state}.png")
+                if not path.startswith(out_dir + os.sep):
+                    raise ValueError("path escapes dir: " + path)
+                img.save(path)
+                print("wrote", os.path.relpath(path, BASE))
 
 
 if __name__ == "__main__":

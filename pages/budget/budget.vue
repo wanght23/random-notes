@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <scroll-view scroll-y class="scroll" :show-scrollbar="false">
       <view class="scroll-inner">
         <view class="head">
@@ -12,14 +12,14 @@
           <view class="ring-wrap">
             <view class="ring" :style="{ background: ringBg }">
               <view class="ring-hole">
-                <text class="ring-pct" :style="over ? 'color:#FF5C7A' : ''">{{ pct }}%</text>
+                <text class="ring-pct" :style="over ? 'color:var(--c-danger)' : ''">{{ pct }}%</text>
                 <text class="ring-label">已使用</text>
               </view>
             </view>
             <view class="ring-info">
               <text class="ring-title">本月总预算</text>
               <text class="ring-amount">¥{{ fmtMoney(s.stats.expense) }} / ¥{{ fmtMoney(budgetTotal) }}</text>
-              <text class="ring-status" :style="over ? 'color:#FF5C7A;font-weight:700' : ''">{{ statusText }}</text>
+              <text class="ring-status" :style="over ? 'color:var(--c-danger);font-weight:700' : ''">{{ statusText }}</text>
             </view>
           </view>
         </Card>
@@ -50,7 +50,7 @@
           class="input"
           type="digit"
           placeholder="如：5000"
-          placeholder-style="color:#B3ABC9"
+          placeholder-style="color:var(--c-ink3)"
           :value="amountStr"
           @input="amountStr = $event.detail.value"
         />
@@ -65,6 +65,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed, ref } from "vue";
 import Card from "@/components/Card.vue";
 import { useBookkeeping } from "@/common/store";
@@ -82,8 +83,8 @@ const pct = computed(() =>
 const ringBg = computed(() => {
   const p = Math.min(Math.max(pct.value, 0), 100);
   return over.value
-    ? `conic-gradient(#FF5C7A 0%, #FF9F43 ${p / 2}%, #FF5C7A ${p}%, #EEE9F7 ${p}% 100%)`
-    : `conic-gradient(#8A63FF 0%, #C86DFF ${p / 2}%, #FF8FB2 ${p}%, #EEE9F7 ${p}% 100%)`;
+    ? `conic-gradient(var(--c-danger) 0%, var(--c-warn) ${p / 2}%, var(--c-danger) ${p}%, var(--c-line) ${p}% 100%)`
+    : `conic-gradient(var(--c-b1) 0%, var(--c-b2) ${p / 2}%, var(--c-b3) ${p}%, var(--c-line) ${p}% 100%)`;
 });
 
 const statusText = computed(() => {
@@ -125,7 +126,7 @@ function clearBudget() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -146,7 +147,7 @@ function clearBudget() {
 }
 .sub {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .ring-wrap {
@@ -159,7 +160,7 @@ function clearBudget() {
   width: 240rpx;
   height: 240rpx;
   border-radius: 50%;
-  background-color: #EEE9F7;
+  background-color: var(--c-line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,7 +170,7 @@ function clearBudget() {
   width: 196rpx;
   height: 196rpx;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: var(--c-card);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -178,11 +179,11 @@ function clearBudget() {
 .ring-pct {
   font-size: 40rpx;
   font-weight: 800;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .ring-label {
   font-size: 20rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .ring-info {
@@ -196,17 +197,17 @@ function clearBudget() {
 }
 .ring-amount {
   font-size: 26rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   margin-top: 8rpx;
 }
 .ring-status {
   font-size: 24rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   margin-top: 8rpx;
   line-height: 36rpx;
 }
 .add-btn {
-  border: 3rpx dashed #D9CBFF;
+  border: 3rpx dashed var(--c-pill-line);
   border-radius: 28rpx;
   padding: 26rpx;
   display: flex;
@@ -215,7 +216,7 @@ function clearBudget() {
   justify-content: center;
 }
 .add-btn-pressed {
-  background: #F7F4FF;
+  background: var(--c-input);
 }
 .add-btn-gap {
   margin-top: 16rpx;
@@ -223,7 +224,7 @@ function clearBudget() {
 .add-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .overlay {
   position: fixed;
@@ -242,11 +243,11 @@ function clearBudget() {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(36, 30, 60, 0.45);
+  background: var(--c-backdrop);
 }
 .sheet {
   position: relative;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 52rpx 52rpx 0 0;
   padding: 20rpx 40rpx 48rpx;
 }
@@ -267,17 +268,17 @@ function clearBudget() {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #F1EBFF;
+  background: var(--c-pill);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .close-btn-pressed {
-  background: #EAE3FA;
+  background: var(--c-key-press);
 }
 .close-icon {
   font-size: 52rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   line-height: 52rpx;
   margin-top: -4rpx;
 }
@@ -287,34 +288,34 @@ function clearBudget() {
 }
 .field-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-bottom: 14rpx;
   font-weight: 600;
 }
 .field-tip {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: -16rpx;
   margin-bottom: 24rpx;
   display: block;
 }
 .input {
-  border: 3rpx solid #E8E2F4;
+  border: 3rpx solid var(--c-input-line);
   border-radius: 26rpx;
-  background: #F7F4FF;
+  background: var(--c-input);
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 24rpx;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .save-btn {
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .btn-pressed {
   opacity: 0.9;

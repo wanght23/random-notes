@@ -34,10 +34,10 @@ export default {
   padding: 26rpx;
   border-bottom-width: 1rpx;
   border-bottom-style: solid;
-  border-bottom-color: #EEE9F7;
+  border-bottom-color: var(--c-line);
 }
 .menu-row-active {
-  background-color: #F7F4FF;
+  background-color: var(--c-input);
   border-radius: 24rpx;
 }
 .menu-ico {
@@ -62,11 +62,11 @@ export default {
 }
 .menu-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 2rpx;
 }
 .menu-arrow {
   font-size: 36rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 </style>

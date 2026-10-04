@@ -53,6 +53,12 @@
             "style": {
                 "navigationStyle": "custom"
             }
+        },
+        {
+            "path": "pages/theme/theme",
+            "style": {
+                "navigationStyle": "custom"
+            }
         }
     ],
     "globalStyle": {
@@ -71,32 +77,32 @@
             {
                 "pagePath": "pages/home/home",
                 "text": "首页",
-                "iconPath": "static/tabbar/home.png",
-                "selectedIconPath": "static/tabbar/home-active.png"
+                "iconPath": "static/tabbar/dopamine/home.png",
+                "selectedIconPath": "static/tabbar/dopamine/home-active.png"
             },
             {
                 "pagePath": "pages/stats/stats",
                 "text": "统计",
-                "iconPath": "static/tabbar/stats.png",
-                "selectedIconPath": "static/tabbar/stats-active.png"
+                "iconPath": "static/tabbar/dopamine/stats.png",
+                "selectedIconPath": "static/tabbar/dopamine/stats-active.png"
             },
             {
                 "pagePath": "pages/budget/budget",
                 "text": "预算",
-                "iconPath": "static/tabbar/budget.png",
-                "selectedIconPath": "static/tabbar/budget-active.png"
+                "iconPath": "static/tabbar/dopamine/budget.png",
+                "selectedIconPath": "static/tabbar/dopamine/budget-active.png"
             },
             {
                 "pagePath": "pages/accounts/accounts",
                 "text": "账户",
-                "iconPath": "static/tabbar/account.png",
-                "selectedIconPath": "static/tabbar/account-active.png"
+                "iconPath": "static/tabbar/dopamine/account.png",
+                "selectedIconPath": "static/tabbar/dopamine/account-active.png"
             },
             {
                 "pagePath": "pages/mine/mine",
                 "text": "我的",
-                "iconPath": "static/tabbar/mine.png",
-                "selectedIconPath": "static/tabbar/mine-active.png"
+                "iconPath": "static/tabbar/dopamine/mine.png",
+                "selectedIconPath": "static/tabbar/dopamine/mine-active.png"
             }
         ]
     }

@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <NavBar title="云同步" />
     <scroll-view scroll-y class="scroll" :show-scrollbar="false">
       <view class="scroll-inner">
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import { skinClass } from "@/common/theme";
 import { computed } from "vue";
 import Card from "@/components/Card.vue";
 import NavBar from "@/components/NavBar.vue";
@@ -120,7 +121,7 @@ function importBlob() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -141,7 +142,7 @@ function importBlob() {
 }
 .sub {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .st-row {
@@ -153,17 +154,17 @@ function importBlob() {
 }
 .st-label {
   font-size: 26rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .st-chip {
-  background: #F1EBFF;
-  border: 2rpx solid #D9CBFF;
+  background: var(--c-pill);
+  border: 2rpx solid var(--c-pill-line);
   border-radius: 99rpx;
   padding: 6rpx 20rpx;
 }
 .st-chip-text {
   font-size: 22rpx;
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 600;
 }
 .st-value {
@@ -172,20 +173,20 @@ function importBlob() {
 }
 .st-tip {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   line-height: 34rpx;
   margin-top: 16rpx;
   display: block;
 }
 .sync-btn {
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   border-radius: 30rpx;
   padding: 26rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 12rpx 0 8rpx;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .sync-btn-text {
   font-size: 30rpx;
@@ -205,11 +206,11 @@ function importBlob() {
 }
 .chart-title-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .mini-btn {
-  border: 3rpx solid #D9CBFF;
-  background: #F1EBFF;
+  border: 3rpx solid var(--c-pill-line);
+  background: var(--c-pill);
   border-radius: 26rpx;
   padding: 22rpx;
   display: flex;
@@ -222,11 +223,11 @@ function importBlob() {
 .mini-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #7C5CFC;
+  color: var(--c-primary);
 }
 .doc-text {
   font-size: 24rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   line-height: 38rpx;
   display: block;
 }

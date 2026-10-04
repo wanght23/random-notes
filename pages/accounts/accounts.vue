@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <scroll-view scroll-y class="scroll" :show-scrollbar="false">
       <view class="scroll-inner">
         <view class="head">
@@ -73,7 +73,7 @@
         <input
           class="input"
           placeholder="如：招商银行卡"
-          placeholder-style="color:#B3ABC9"
+          placeholder-style="color:var(--c-ink3)"
           :value="editForm.name"
           @input="editForm.name = $event.detail.value"
           :maxlength="10"
@@ -98,7 +98,7 @@
           class="input"
           type="digit"
           placeholder="0.00"
-          placeholder-style="color:#B3ABC9"
+          placeholder-style="color:var(--c-ink3)"
           :value="editForm.balance"
           @input="editForm.balance = $event.detail.value"
         />
@@ -123,7 +123,7 @@ import GradientIcon from "@/components/GradientIcon.vue";
 import TransferSheet from "@/components/TransferSheet.vue";
 import { useBookkeeping } from "@/common/store";
 import { fmtMoney } from "@/common/format";
-import { ACCOUNT_TYPE_COLORS } from "@/common/theme";
+import { ACCOUNT_TYPE_COLORS, skinClass } from "@/common/theme";
 
 const s = useBookkeeping();
 
@@ -193,7 +193,7 @@ const transferOpen = ref(false);
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -220,35 +220,35 @@ const transferOpen = ref(false);
 }
 .sub {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .eye-btn {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #ffffff;
+  background: var(--c-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.07);
+  box-shadow: 0 4rpx 16rpx var(--c-shadow-card);
 }
 .eye-icon {
   font-size: 26rpx;
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 700;
 }
 .pressed {
   opacity: 0.8;
 }
 .asset-card {
-  background: linear-gradient(140deg, #5B3FD4 0%, #8A63FF 50%, #C86DFF 100%);
+  background: linear-gradient(140deg, var(--c-a1) 0%, var(--c-b1) 50%, var(--c-b2) 100%);
   border-radius: 44rpx;
   padding: 40rpx;
   margin-bottom: 32rpx;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 28rpx 60rpx rgba(138, 99, 255, 0.35);
+  box-shadow: 0 28rpx 60rpx var(--c-shadow-brand);
 }
 .a-label-row {
   display: flex;
@@ -306,11 +306,11 @@ const transferOpen = ref(false);
   flex-direction: row;
   align-items: center;
   gap: 26rpx;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 36rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.05);
+  box-shadow: 0 4rpx 16rpx var(--c-shadow-card);
 }
 .acct-pressed {
   transform: scale(0.98);
@@ -327,7 +327,7 @@ const transferOpen = ref(false);
 }
 .ac-sub {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .ac-amt {
@@ -335,7 +335,7 @@ const transferOpen = ref(false);
   font-weight: 700;
 }
 .add-btn {
-  border: 3rpx dashed #D9CBFF;
+  border: 3rpx dashed var(--c-pill-line);
   border-radius: 28rpx;
   padding: 26rpx;
   display: flex;
@@ -344,7 +344,7 @@ const transferOpen = ref(false);
   justify-content: center;
 }
 .add-btn-pressed {
-  background: #F7F4FF;
+  background: var(--c-input);
 }
 .add-btn-gap {
   margin-top: 16rpx;
@@ -352,7 +352,7 @@ const transferOpen = ref(false);
 .add-btn-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .overlay {
   position: fixed;
@@ -371,11 +371,11 @@ const transferOpen = ref(false);
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(36, 30, 60, 0.45);
+  background: var(--c-backdrop);
 }
 .sheet {
   position: relative;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 52rpx 52rpx 0 0;
   padding: 20rpx 40rpx 48rpx;
   max-height: 94%;
@@ -385,7 +385,7 @@ const transferOpen = ref(false);
   width: 80rpx;
   height: 8rpx;
   border-radius: 8rpx;
-  background: #E8E2F4;
+  background: var(--c-input-line);
   align-self: center;
   margin-bottom: 24rpx;
 }
@@ -398,18 +398,18 @@ const transferOpen = ref(false);
 }
 .field-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-bottom: 14rpx;
   font-weight: 600;
 }
 .input {
-  border: 3rpx solid #E8E2F4;
+  border: 3rpx solid var(--c-input-line);
   border-radius: 26rpx;
-  background: #F7F4FF;
+  background: var(--c-input);
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 32rpx;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .type-grid {
   display: flex;
@@ -429,25 +429,25 @@ const transferOpen = ref(false);
   box-sizing: border-box;
 }
 .type-item-sel {
-  background: #F1EBFF;
-  border-color: #D9CBFF;
+  background: var(--c-pill);
+  border-color: var(--c-pill-line);
 }
 .type-name {
   font-size: 20rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .type-name-sel {
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 700;
 }
 .save-btn {
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .btn-pressed {
   opacity: 0.9;
@@ -459,7 +459,7 @@ const transferOpen = ref(false);
 }
 .del-btn {
   margin-top: 20rpx;
-  background: #FFE9EF;
+  background: var(--c-danger-bg);
   border-radius: 30rpx;
   padding: 26rpx;
   display: flex;
@@ -469,21 +469,21 @@ const transferOpen = ref(false);
 .del-btn-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #FF5C7A;
+  color: var(--c-danger);
 }
 .meta-row {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 20rpx;
-  background: #F7F4FF;
+  background: var(--c-input);
   border-radius: 26rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 16rpx;
 }
 .meta-label {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   width: 104rpx;
 }
 .meta-val-row {
@@ -499,7 +499,7 @@ const transferOpen = ref(false);
 }
 .chevron {
   font-size: 28rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .amount-box {
   display: flex;
@@ -521,28 +521,28 @@ const transferOpen = ref(false);
   width: 23%;
   height: 100rpx;
   border-radius: 28rpx;
-  background: #FAF6FF;
+  background: var(--c-bg);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .key-pressed {
-  background: #EAE3FA;
+  background: var(--c-key-press);
 }
 .key-text {
   font-size: 40rpx;
   font-weight: 600;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .save-key {
   width: 23%;
   height: 216rpx;
   border-radius: 28rpx;
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .save-text {
   font-size: 30rpx;

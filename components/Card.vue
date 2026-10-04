@@ -12,10 +12,10 @@ export default {
 
 <style scoped>
 .card {
-  background-color: #ffffff;
+  background-color: var(--c-card);
   border-radius: 36rpx;
   padding: 32rpx;
   margin-bottom: 32rpx;
-  box-shadow: 0 4rpx 20rpx rgba(124, 92, 252, 0.05);
+  box-shadow: 0 4rpx 20rpx var(--c-shadow-card);
 }
 </style>

@@ -36,18 +36,18 @@ function goBack() {
   width: 64rpx;
   height: 64rpx;
   border-radius: 32rpx;
-  background: #ffffff;
+  background: var(--c-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 16rpx rgba(124, 92, 252, 0.07);
+  box-shadow: 0 4rpx 16rpx var(--c-shadow-card);
 }
 .nav-back-pressed {
   opacity: 0.7;
 }
 .nav-back-icon {
   font-size: 44rpx;
-  color: #241E3C;
+  color: var(--c-ink);
   line-height: 44rpx;
   margin-top: -4rpx;
 }

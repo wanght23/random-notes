@@ -1,5 +1,5 @@
 <template>
-  <view class="page">
+  <view class="page" :class="skinClass">
     <NavBar title="我的资料" />
     <scroll-view scroll-y class="scroll" :show-scrollbar="false">
       <view class="scroll-inner">
@@ -15,7 +15,7 @@
         <input
           class="input"
           placeholder="如：小账、爸爸"
-          placeholder-style="color:#B3ABC9"
+          placeholder-style="color:var(--c-ink3)"
           :value="form.nickname"
           @input="form.nickname = $event.detail.value"
           :maxlength="10"
@@ -61,7 +61,7 @@ import { reactive } from "vue";
 import Card from "@/components/Card.vue";
 import NavBar from "@/components/NavBar.vue";
 import { useBookkeeping } from "@/common/store";
-import { FAMILY_COLORS } from "@/common/theme";
+import { FAMILY_COLORS, skinClass } from "@/common/theme";
 
 const s = useBookkeeping();
 
@@ -93,7 +93,7 @@ function save() {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #FAF6FF;
+  background: var(--c-bg);
   padding-top: var(--status-bar-height);
 }
 .scroll {
@@ -129,25 +129,25 @@ function save() {
 }
 .field-label {
   font-size: 24rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin: 12rpx 0 14rpx;
   font-weight: 600;
   display: block;
 }
 .field-tip {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin: -8rpx 0 14rpx;
   display: block;
 }
 .input {
-  border: 3rpx solid #E8E2F4;
+  border: 3rpx solid var(--c-input-line);
   border-radius: 26rpx;
-  background: #F7F4FF;
+  background: var(--c-input);
   padding: 24rpx;
   font-size: 28rpx;
   margin-bottom: 16rpx;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .color-row {
   display: flex;
@@ -162,7 +162,7 @@ function save() {
   border: 6rpx solid transparent;
 }
 .color-dot-sel {
-  border-color: #241E3C;
+  border-color: var(--c-ink);
   transform: scale(1.1);
 }
 .chips {
@@ -179,12 +179,12 @@ function save() {
   gap: 10rpx;
   padding: 16rpx 28rpx;
   border-radius: 99rpx;
-  background: #F1EBFF;
+  background: var(--c-pill);
   border: 3rpx solid transparent;
 }
 .chip-sel {
-  background: #F1EBFF;
-  border-color: #D9CBFF;
+  background: var(--c-pill);
+  border-color: var(--c-pill-line);
 }
 .chip-dot {
   width: 20rpx;
@@ -193,20 +193,20 @@ function save() {
 }
 .chip-text {
   font-size: 26rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .chip-text-sel {
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 700;
 }
 .save-btn {
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   border-radius: 30rpx;
   padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .btn-pressed {
   opacity: 0.9;

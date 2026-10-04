@@ -264,12 +264,12 @@ function confirmDelete() {
   top: 0;
   right: 0;
   bottom: 0;
-  background: rgba(36, 30, 60, 0.45);
+  background: var(--c-backdrop);
   animation: fade-in 0.25s ease both;
 }
 .sheet {
   position: relative;
-  background: #ffffff;
+  background: var(--c-card);
   border-radius: 52rpx 52rpx 0 0;
   padding: 20rpx 40rpx 24rpx;
   padding-top: calc(20rpx + var(--status-bar-height));
@@ -297,17 +297,17 @@ function confirmDelete() {
   width: 76rpx;
   height: 76rpx;
   border-radius: 38rpx;
-  background: #F1EBFF;
+  background: var(--c-pill);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .close-btn-pressed {
-  background: #EAE3FA;
+  background: var(--c-key-press);
 }
 .close-icon {
   font-size: 52rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   line-height: 52rpx;
   margin-top: -4rpx;
 }
@@ -318,7 +318,7 @@ function confirmDelete() {
 .type-switch {
   display: flex;
   flex-direction: row;
-  background: #F1EBFF;
+  background: var(--c-pill);
   border-radius: 24rpx;
   padding: 6rpx;
   margin-bottom: 24rpx;
@@ -333,19 +333,19 @@ function confirmDelete() {
 }
 .type-btn-exp,
 .type-btn-inc {
-  background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(124, 92, 252, 0.1);
+  background: var(--c-card);
+  box-shadow: 0 4rpx 12rpx var(--c-shadow-card);
 }
 .type-text {
   font-size: 28rpx;
   font-weight: 700;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .type-text-exp {
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .type-text-inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .amount-box {
   display: flex;
@@ -356,7 +356,7 @@ function confirmDelete() {
 }
 .amount-formula {
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   margin-top: 4rpx;
 }
 .amount {
@@ -365,7 +365,7 @@ function confirmDelete() {
   letter-spacing: -1rpx;
 }
 .amount-inc {
-  color: #FF8A3D;
+  color: var(--c-income);
 }
 .cat-grid {
   flex: 1;
@@ -390,15 +390,15 @@ function confirmDelete() {
   box-sizing: border-box;
 }
 .cat-item-sel {
-  background: #F1EBFF;
-  border-color: #D9CBFF;
+  background: var(--c-pill);
+  border-color: var(--c-pill-line);
 }
 .cat-name {
   font-size: 22rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
 }
 .cat-name-sel {
-  color: #7C5CFC;
+  color: var(--c-primary);
   font-weight: 700;
 }
 .meta-row {
@@ -406,7 +406,7 @@ function confirmDelete() {
   flex-direction: row;
   align-items: center;
   gap: 20rpx;
-  background: #F7F4FF;
+  background: var(--c-input);
   border-radius: 26rpx;
   padding: 24rpx 28rpx;
   margin-bottom: 16rpx;
@@ -416,7 +416,7 @@ function confirmDelete() {
 }
 .meta-label {
   font-size: 26rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   width: 104rpx;
 }
 .meta-value {
@@ -437,13 +437,13 @@ function confirmDelete() {
 }
 .chevron {
   font-size: 28rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
 }
 .note-input {
   flex: 1;
   font-size: 26rpx;
   text-align: right;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .delete-btn {
   display: flex;
@@ -457,7 +457,7 @@ function confirmDelete() {
 .delete-text {
   font-size: 26rpx;
   font-weight: 600;
-  color: #FF5C7A;
+  color: var(--c-danger);
 }
 .keypad {
   display: flex;
@@ -480,7 +480,7 @@ function confirmDelete() {
 .key {
   height: 100rpx;
   border-radius: 28rpx;
-  background: #FAF6FF;
+  background: var(--c-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -492,32 +492,32 @@ function confirmDelete() {
   width: 100%;
 }
 .key-pressed {
-  background: #EAE3FA;
+  background: var(--c-key-press);
 }
 .key-text {
   font-size: 40rpx;
   font-weight: 600;
-  color: #241E3C;
+  color: var(--c-ink);
 }
 .key-text-today {
   font-size: 22rpx;
-  color: #8A84A3;
+  color: var(--c-ink2);
   font-weight: 600;
 }
 .key-text-op {
   font-size: 36rpx;
-  color: #241E3C;
+  color: var(--c-ink);
   font-weight: 600;
 }
 .save-key {
   width: 100%;
   height: 100rpx;
   border-radius: 28rpx;
-  background: linear-gradient(135deg, #8A63FF, #C86DFF);
+  background: linear-gradient(135deg, var(--c-b1), var(--c-b2));
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 16rpx 40rpx rgba(124, 92, 252, 0.3);
+  box-shadow: 0 16rpx 40rpx var(--c-shadow-brand);
 }
 .save-text {
   font-size: 30rpx;

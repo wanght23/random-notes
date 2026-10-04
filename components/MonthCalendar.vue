@@ -58,7 +58,7 @@ const cells = computed(() => {
   flex: 1;
   text-align: center;
   font-size: 22rpx;
-  color: #B3ABC9;
+  color: var(--c-ink3);
   font-weight: 600;
 }
 .cal-grid {
@@ -85,25 +85,25 @@ const cells = computed(() => {
   box-sizing: border-box;
 }
 .cal-day-sel {
-  background: #F1EBFF;
-  border-color: #D9CBFF;
+  background: var(--c-pill);
+  border-color: var(--c-pill-line);
 }
 .cal-day-text {
   font-size: 26rpx;
-  color: #241E3C;
+  color: var(--c-ink);
   font-weight: 600;
 }
 .cal-day-text-sel {
-  color: #7C5CFC;
+  color: var(--c-primary);
 }
 .cal-dot {
   width: 10rpx;
   height: 10rpx;
   border-radius: 5rpx;
-  background: #7C5CFC;
+  background: var(--c-primary);
   margin-top: 2rpx;
 }
 .cal-dot-exp {
-  background: #FF5C7A;
+  background: var(--c-danger);
 }
 </style>

@@ -697,6 +697,18 @@ function exportAsFile(csv, month) {
     copyCSV(csv);
     return;
   }
+  // 微信内置浏览器不支持网页内下载：blob/data: 链接会被当作页面跳转，
+  // iOS 直接报「Safari 打不开该网页，因为网址无效」。微信里退化为复制到剪贴板 + 指引。
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  if (/MicroMessenger/i.test(ua)) {
+    copyCSV(csv);
+    uni.showModal({
+      title: "微信里无法直接下载文件",
+      content: "已把该月账本复制到剪贴板，直接粘贴发给对方即可；对方在随手记「导入账本 → 从剪贴板粘贴」合并。也可以改用「复制二维码链接」。",
+      showCancel: false,
+    });
+    return;
+  }
   // H5：浏览器下载
   const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);

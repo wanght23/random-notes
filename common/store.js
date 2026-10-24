@@ -325,7 +325,12 @@ export const store = reactive({
       // 防御：跳过缺字段/非法的远端账单
       if (!r || !["expense", "income"].includes(r.type) || !(r.amount > 0) || !r.entryDate) continue;
       const dup = this.entries.find(
-        (e) => e.type === r.type && e.amount === r.amount && e.note === r.note && e.entryDate === r.entryDate
+        (e) =>
+          e.type === r.type &&
+          e.amount === r.amount &&
+          e.note === r.note &&
+          e.entryDate === r.entryDate &&
+          (e.familyId || 0) === (r.familyId || 0)
       );
       if (dup) continue;
       const ent = {

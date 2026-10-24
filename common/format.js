@@ -98,13 +98,15 @@ export function parseEntriesCSV(text) {
     const cols = parseCSVLine(line).map((c) => c.trim());
     // 跳过表头（首列"日期"）与列数不足的行
     if (cols.length < 7 || cols[0] === "日期") continue;
-    const [dateStr, typeCN, amountStr, , , member, note] = cols;
+    const [dateStr, typeCN, amountStr, category, account, member, note] = cols;
     const entryDate = normalizeDate(dateStr);
     const amount = parseFloat(amountStr);
     if (!entryDate || isNaN(amount) || amount <= 0) continue;
     out.push({
       type: typeCN === "收入" ? "income" : "expense",
       amount,
+      category: category || "", // 分类/账户名，由调用方按名称匹配本地项（未匹配归"其他"/第一个账户）
+      account: account || "",
       categoryId: 0, // 由调用方映射为本地分类 id
       accountId: 0,
       familyId: 0,

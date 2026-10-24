@@ -890,22 +890,29 @@ function showImportPreview(rows, preferMonth) {
   importOpen.value = true;
 }
 
-// 合并所选月份的账单：分类归"其他"/"其他收入"，记账人按姓名匹配，未匹配归"我"
+// 合并所选月份的账单：分类/账户/记账人按名称匹配本机项；
+// 未匹配时分类归"其他/其他收入"、账户归第一个、记账人归"我"
 function confirmImport() {
   const month = importPickMonth.value;
   const rows = importAllRows.filter((r) => r.entryDate.startsWith(month));
   const me = s.families.find((f) => f.isSelf) ?? s.families[0];
   let unmatchedMember = 0;
+  let unmatchedCategory = 0;
   const mapped = rows.map((r) => {
+    // CSV 带分类/账户列：按名称+类型匹配（二维码数据码不含这两列，走兜底）
+    const catByName = r.category ? s.categories.find((c) => c.type === r.type && c.name === r.category) : null;
+    if (r.category && !catByName) unmatchedCategory++;
     const target =
+      catByName ??
       s.categories.find((c) => c.type === r.type && (r.type === "income" ? c.name === "其他收入" : c.name === "其他")) ??
       s.categories.find((c) => c.type === r.type);
     const fam = r.member ? s.families.find((f) => f.name === r.member) : null;
     if (r.member && !fam) unmatchedMember++;
+    const acc = r.account ? s.accounts.find((a) => a.name === r.account) : null;
     return {
       ...r,
       categoryId: target ? target.id : 0,
-      accountId: s.accounts[0] ? s.accounts[0].id : 0,
+      accountId: acc ? acc.id : s.accounts[0] ? s.accounts[0].id : 0,
       familyId: fam ? fam.id : me ? me.id : 1,
     };
   });
@@ -916,6 +923,7 @@ function confirmImport() {
     content:
       `${fullMonthLabel(month)}：新增 ${result.inserted} 笔` +
       `${result.duplicates ? `，跳过重复 ${result.duplicates} 笔` : ""}` +
+      `${unmatchedCategory ? `\n${unmatchedCategory} 笔分类未匹配，已归入"其他"` : ""}` +
       `${unmatchedMember ? `\n${unmatchedMember} 笔记账人未匹配，已归入"我"` : ""}`,
     showCancel: false,
   });

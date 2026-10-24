@@ -159,6 +159,11 @@ export function decodeMonthPayload(payload) {
   if (lines.length < 3 || lines[0].trim() !== "SJQ1") return null;
   const month = lines[1].trim();
   if (!/^\d{4}-\d{2}$/.test(month)) return null;
+  // 当月真实天数：拦截 2026-02-31 这类非法日期行（否则落库后日历页永远不显示）
+  const yy = Number(month.slice(0, 4));
+  const mm = Number(month.slice(5, 7));
+  if (!(mm >= 1 && mm <= 12)) return null;
+  const maxDay = new Date(yy, mm, 0).getDate();
   const members = lines[2].indexOf("M:") === 0 ? lines[2].slice(2).split("|").filter((x) => x !== "") : [];
   const rows = [];
   for (let i = 3; i < lines.length; i++) {
@@ -169,7 +174,7 @@ export function decodeMonthPayload(payload) {
     const day = parseInt(parts[0], 10);
     const amount = parseFloat(parts[2]);
     const mi = parts[3] === "" ? -1 : parseInt(parts[3], 10);
-    if (!(day >= 1 && day <= 31) || !(amount > 0)) continue;
+    if (!(day >= 1 && day <= maxDay) || !(amount > 0)) continue;
     rows.push({
       type: parts[1] === "i" ? "income" : "expense",
       amount: round2(amount),

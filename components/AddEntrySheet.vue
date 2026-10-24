@@ -199,15 +199,21 @@ async function save() {
   if (!canSave.value) return;
   try {
     const cat = s.categories.find((c) => c.id === catId.value);
-    // 账户/记账人/备注按默认值保存（界面已隐藏）
     const defaultFam = s.families.find((f) => f.id === s.profile.defaultFamilyId) ?? s.families[0];
+    const src = props.editing || {};
+    // 编辑时继承原账单的记账人/账户：导入的家人账单不被"洗白"，保住合账去重键
+    const keepFam = src.familyId != null && s.families.some((f) => f.id === src.familyId);
+    const keepAcc = src.accountId != null && s.accounts.some((a) => a.id === src.accountId);
+    // 备注：原本就是自动填的"分类名"（App 内记的账）则跟随新分类；导入的真实备注原样保留
+    const oldCat = s.categories.find((c) => c.id === src.categoryId);
+    const noteWasAuto = props.editing && oldCat && src.note === oldCat.name;
     const payload = {
       type: type.value,
       amount: amount.value,
       categoryId: catId.value,
-      accountId: (s.accounts[0] || {}).id,
-      familyId: defaultFam ? defaultFam.id : 1,
-      note: cat ? cat.name : "",
+      accountId: keepAcc ? src.accountId : (s.accounts[0] || {}).id,
+      familyId: keepFam ? src.familyId : defaultFam ? defaultFam.id : 1,
+      note: noteWasAuto ? (cat ? cat.name : src.note) : src.note != null ? src.note : cat ? cat.name : "",
       entryDate: entryDate.value,
     };
     if (props.editing) {

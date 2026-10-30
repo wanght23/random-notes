@@ -788,7 +788,18 @@ const importPickMonth = ref("");
 let importAllRows = []; // 解析出的全部行（未映射）
 
 function importCSV() {
-  // #ifdef APP-PLUS || MP-WEIXIN
+  // #ifdef APP-PLUS
+  uni.showActionSheet({
+    itemList: ["扫二维码导入（相机）", "从相册图片识别", "选择 CSV 文件", "从剪贴板粘贴"],
+    success: (res) => {
+      if (res.tapIndex === 0) scanImport();
+      else if (res.tapIndex === 1) scanFromAlbum();
+      else if (res.tapIndex === 2) pickCSVFile();
+      else pasteCSV();
+    },
+  });
+  // #endif
+  // #ifdef MP-WEIXIN
   uni.showActionSheet({
     itemList: ["扫二维码导入", "选择 CSV 文件", "从剪贴板粘贴"],
     success: (res) => {
@@ -819,6 +830,9 @@ function importCSV() {
 function scanImport() {
   uni.scanCode({
     scanType: ["qrCode"],
+    // autoZoom 默认开启会强制放大画面：二维码本来就密，放大后直接撑爆识别框，
+    // 表现为"扫码框突然变小、码占满整屏且虚焦"。关掉后按真实距离取景，反而更好对焦。
+    autoZoom: false,
     success: (res) => {
       if (!handleImportText(res.result)) {
         uni.showModal({
@@ -830,6 +844,45 @@ function scanImport() {
     },
     fail: () => {},
   });
+}
+
+// 从相册选图识别二维码（plus.barcode.scan）：把图交给解码引擎，
+// 完全不经过摄像头对焦与屏摄摩尔纹，是密集二维码最可靠的识别方式。
+function scanFromAlbum() {
+  // #ifdef APP-PLUS
+  uni.chooseImage({
+    count: 1,
+    sizeType: ["original"], // 必须原图，压缩图会把二维码细节抹掉
+    sourceType: ["album"],
+    success: (res) => {
+      const path = res.tempFilePaths && res.tempFilePaths[0];
+      if (!path) return;
+      plus.barcode.scan(
+        path,
+        (type, result) => {
+          if (!handleImportText(result)) {
+            uni.showModal({
+              title: "无法识别",
+              content: "这张图里没有随手记的账本码，或图片不够清晰。请用原图重试。",
+              showCancel: false,
+            });
+          }
+        },
+        (err) => {
+          uni.showModal({
+            title: "识别失败",
+            content: (err && err.message) || "相册里的这张图没有识别到二维码，请换一张清晰的原图",
+            showCancel: false,
+          });
+        },
+        [plus.barcode.QR]
+      );
+    },
+  });
+  // #endif
+  // #ifndef APP-PLUS
+  uni.showToast({ title: "当前环境请用「从剪贴板粘贴」导入", icon: "none" });
+  // #endif
 }
 
 function pickCSVFile() {

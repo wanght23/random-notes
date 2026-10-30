@@ -239,10 +239,27 @@
             <image v-if="qrImage" class="qr-img" :src="qrImage" mode="widthFix" />
             <canvas v-else canvas-id="qrCanvas" id="qrCanvas" class="qr-canvas" />
           </view>
+          <!-- 多张码：逐张扫，扫完自动合并 -->
+          <view v-if="qrChunks.length > 1" class="qr-pager">
+            <view class="qr-pager-btn" :class="{ 'qr-pager-btn-off': qrChunkIdx === 0 }" @click="switchQrChunk(-1)">
+              <text class="qr-pager-text">‹ 上一张</text>
+            </view>
+            <text class="qr-pager-idx">第 {{ qrChunkIdx + 1 }} / {{ qrChunks.length }} 张</text>
+            <view
+              class="qr-pager-btn"
+              :class="{ 'qr-pager-btn-off': qrChunkIdx === qrChunks.length - 1 }"
+              @click="switchQrChunk(1)"
+            >
+              <text class="qr-pager-text">下一张 ›</text>
+            </view>
+          </view>
           <text class="qr-stat">
             {{ qrStat.count }} 笔 · 支出 ¥{{ fmtMoney(qrStat.expense) }} · 收入 ¥{{ fmtMoney(qrStat.income) }}
           </text>
-          <text v-if="qrTooLarge" class="qr-warn">内容较多，扫码时请调高屏幕亮度、手机靠近一些</text>
+          <text v-if="qrChunks.length > 1" class="qr-warn">
+            本月账目较多，已拆成 {{ qrChunks.length }} 张码（每张更好扫）。请让对方用「导入账本 → 扫二维码导入」逐张扫完，全部会合并到同一份账本。
+          </text>
+          <text v-else-if="qrTooLarge" class="qr-warn">内容较多，扫码时请调高屏幕亮度、手机靠近一些</text>
           <text class="field-tip">
             通用扫码：对方用「相机」或「微信扫一扫」扫码 → 自动打开网页版随手记并弹出合并确认（对方无需安装 App，适合 iPhone / 未装 App 的情况）。
           </text>
@@ -251,7 +268,9 @@
           </text>
         </scroll-view>
         <view class="save-btn" hover-class="btn-pressed" @click="copyQrLink">
-          <text class="save-btn-text">{{ qrMode === "app" ? "复制 App 直达码" : "复制二维码链接" }}</text>
+          <text class="save-btn-text">
+            {{ (qrMode === "app" ? "复制 App 直达码" : "复制二维码链接") + (qrChunks.length > 1 ? "（当前这张）" : "") }}
+          </text>
         </view>
       </view>
     </view>
@@ -322,7 +341,7 @@
 
 <script setup>
 import { computed, getCurrentInstance, nextTick, ref, watch } from "vue";
-import { onLoad, onShow } from "@dcloudio/uni-app";
+import { onLoad, onShow, onUnload } from "@dcloudio/uni-app";
 import Card from "@/components/Card.vue";
 import GradientIcon from "@/components/GradientIcon.vue";
 import MenuRow from "@/components/MenuRow.vue";
@@ -331,6 +350,7 @@ import { FAMILY_COLORS, RELATIONS, skinClass, skinName } from "@/common/theme";
 import { entriesToCSV, parseEntriesCSV, today, fmtMoney } from "@/common/format";
 import {
   encodeMonthPayload,
+  encodeMonthChunks,
   decodeMonthPayload,
   extractPayload,
   buildImportUrl,
@@ -546,14 +566,27 @@ const qrStat = ref({ count: 0, expense: 0, income: 0, bytes: 0 });
 const qrTooLarge = ref(false);
 const qrMode = ref("web"); // web=通用扫码（相机/微信→网页版）；app=安卓App直达（相机→唤起APK）
 let qrPayload = ""; // 当前待导出的数据码（切换模式时复用）
+// 大账本拆分成多张码：qrChunks 存每张的数据码，qrChunkIdx 是当前展示第几张
+const qrChunks = ref([]);
+const qrChunkIdx = ref(0);
 
 function applyQrMode() {
-  qrLink.value = qrMode.value === "app" ? buildAppLink(qrPayload) : buildImportUrl(qrPayload);
+  const p = qrChunks.value.length ? qrChunks.value[qrChunkIdx.value].payload : qrPayload;
+  qrLink.value = qrMode.value === "app" ? buildAppLink(p) : buildImportUrl(p);
 }
 
 function setQrMode(m) {
   if (qrMode.value === m) return;
   qrMode.value = m;
+  applyQrMode();
+  nextTick(() => drawQr());
+}
+
+// 切到上一张 / 下一张二维码
+function switchQrChunk(delta) {
+  const next = qrChunkIdx.value + delta;
+  if (next < 0 || next >= qrChunks.value.length) return;
+  qrChunkIdx.value = next;
   applyQrMode();
   nextTick(() => drawQr());
 }
@@ -565,11 +598,14 @@ function doExportQr() {
     uni.showModal({ title: "提示", content: `${fullMonthLabel(month)}没有账单可导出`, showCancel: false });
     return;
   }
-  const payload = encodeMonthPayload(month, rows);
-  if (payload.length > QR_PAYLOAD_MAX) {
+  // 按每张 ≤QR_CHUNK_ROWS 笔拆分，保证单张二维码模块数够少（手机上每模块足够大才好扫）
+  const chunks = encodeMonthChunks(month, rows);
+  if (!chunks.length) return;
+  const tooBig = chunks.some((c) => c.payload.length > QR_PAYLOAD_MAX);
+  if (tooBig) {
     uni.showModal({
       title: "内容过大",
-      content: `该月共 ${rows.length} 笔账单，超出二维码容量上限，请改用「生成 CSV 文件」或「复制到剪贴板」`,
+      content: `该月共 ${rows.length} 笔账单，单张码仍超出容量，请改用「生成 CSV 文件」或「复制到剪贴板」`,
       showCancel: false,
     });
     return;
@@ -580,11 +616,13 @@ function doExportQr() {
     if (r.type === "expense") expense += r.amount;
     else income += r.amount;
   }
-  qrPayload = payload;
+  qrChunks.value = chunks;
+  qrChunkIdx.value = 0;
+  qrPayload = chunks[0].payload;
   qrMode.value = "web";
   applyQrMode();
-  qrStat.value = { count: rows.length, expense, income, bytes: payload.length };
-  qrTooLarge.value = payload.length > QR_PAYLOAD_WARN;
+  qrStat.value = { count: rows.length, expense, income, bytes: chunks[0].payload.length };
+  qrTooLarge.value = chunks.some((c) => c.payload.length > QR_PAYLOAD_WARN);
   exportOpen.value = false;
   qrOpen.value = true;
   nextTick(() => drawQr());
@@ -654,9 +692,16 @@ function drawQrToCanvas(qr, count) {
 // #endif
 
 function copyQrLink() {
+  const multi = qrChunks.value.length > 1;
   uni.setClipboardData({
     data: qrLink.value,
-    success: () => uni.showToast({ title: "链接已复制，可直接发给对方", icon: "none" }),
+    success: () =>
+      uni.showToast({
+        title: multi
+          ? `已复制第 ${qrChunkIdx.value + 1}/${qrChunks.value.length} 张的链接`
+          : "链接已复制，可直接发给对方",
+        icon: "none",
+      }),
   });
 }
 
@@ -754,7 +799,7 @@ function importCSV() {
         uni.showModal({
           title: "扫码导入",
           content:
-            "让对方打开「随手记 → 导出账本 → 生成二维码」，用本机相机或微信扫一扫那个二维码，链接会自动打开本应用并弹出合并确认。\n也可让对方复制二维码链接发给你，粘贴到这里导入。",
+            "让对方打开「随手记 → 导出账本 → 生成二维码」，用本机相机或微信扫一扫那个二维码，链接会自动打开本应用并弹出合并确认。\n账目较多时对方会生成多张码，逐张扫完自动合并。\n也可让对方复制二维码链接发给你，粘贴到这里导入。",
           showCancel: false,
         });
     },
@@ -842,22 +887,73 @@ function pasteCSV() {
   });
 }
 
+// 多张码分片暂存：{ month|total -> { rows: [], got: Set(分片号) } }
+// 大账本导出的二维码会拆成多张，对方需要逐张扫，集齐后一次性合并。
+let chunkSession = null;
+
+function resetChunkSession() {
+  chunkSession = null;
+}
+
 // 统一入口：二维码链接 / 数据码 / CSV 文本 都能识别
+// 分片码（SJQ2）会累积到 chunkSession，集齐后才弹合并面板
 function handleImportText(text) {
   const payload = extractPayload(text);
   if (payload) {
     const decoded = decodeMonthPayload(payload);
     if (decoded && decoded.rows.length) {
+      if (decoded.chunk && decoded.chunk.total > 1) {
+        return handleChunkScan(decoded);
+      }
+      resetChunkSession();
       showImportPreview(decoded.rows, decoded.month);
       return true;
     }
   }
   const rows = parseEntriesCSV(text);
   if (rows.length) {
+    resetChunkSession();
     showImportPreview(rows, "");
     return true;
   }
   return false;
+}
+
+// 处理一张分片：累加已扫账单，集齐全部后弹出合并面板
+function handleChunkScan(decoded) {
+  const { month, rows, chunk } = decoded;
+  const key = month + "|" + chunk.total;
+  if (!chunkSession || chunkSession.key !== key) {
+    chunkSession = { key, month, total: chunk.total, rows: [], got: new Set() };
+  }
+  if (chunkSession.got.has(chunk.index)) {
+    uni.showToast({ title: `第 ${chunk.index} 张已扫过`, icon: "none" });
+  } else {
+    chunkSession.got.add(chunk.index);
+    chunkSession.rows.push(...rows);
+  }
+  const got = chunkSession.got.size;
+  const total = chunkSession.total;
+  if (got < total) {
+    // 未集齐：提示还剩几张，并直接继续扫下一张（安卓用同一扫码框连续扫很顺手）
+    uni.showModal({
+      title: `已扫第 ${chunk.index} 张`,
+      content: `${fullMonthLabel(month)}账本共 ${total} 张码，已扫 ${got} 张，还差 ${total - got} 张。\n点「继续扫码」扫下一张；扫完最后一张会自动弹出合并确认。`,
+      confirmText: "继续扫码",
+      cancelText: "稍后再扫",
+      success: (res) => {
+        if (res.confirm) scanImport();
+        else resetChunkSession();
+      },
+    });
+    return true;
+  }
+  // 集齐：合并所有分片
+  const all = chunkSession.rows;
+  resetChunkSession();
+  uni.showToast({ title: `${total} 张码已扫完`, icon: "none" });
+  showImportPreview(all, month);
+  return true;
 }
 
 // 解析后按月汇总，弹出"选择月份合并"面板（CSV / 扫码 / 链接共用）
@@ -932,20 +1028,50 @@ function confirmImport() {
 /* ---------- 扫码链接自动导入 ---------- */
 // 链接形如 https://站点/#/pages/mine/mine?imps=<数据码>
 // 对方用手机相机/微信扫二维码 → 打开本应用 → 自动弹出合并确认
-onLoad((options) => {
-  if (!options || !options.imps) return;
-  const ok = handleImportText(options.imps);
-  if (!ok) {
+let lastHashImps = "";
+function consumeHashImps() {
+  // #ifdef H5
+  const hash = window.location.hash || "";
+  const qi = hash.indexOf("?imps=");
+  if (qi < 0) return;
+  const raw = hash.slice(qi + 6);
+  if (raw === lastHashImps) return; // 同一张码不重复处理
+  lastHashImps = raw;
+  // 清掉地址栏参数，避免刷新页面时重复弹出
+  window.history.replaceState(null, "", window.location.pathname + window.location.search + hash.slice(0, qi));
+  if (!handleImportText(raw)) {
     uni.showModal({ title: "导入失败", content: "二维码数据无效，请让对方重新生成", showCancel: false });
   }
-  // #ifdef H5
-  // 清掉地址栏参数，避免刷新页面时重复弹出
-  const hash = window.location.hash || "";
-  const qi = hash.indexOf("?");
-  if (qi >= 0) {
-    window.history.replaceState(null, "", window.location.pathname + window.location.search + hash.slice(0, qi));
-  }
   // #endif
+}
+
+onLoad((options) => {
+  // H5 首屏：参数在 options 里；多张码后续扫码走 hashchange
+  if (options && options.imps) {
+    lastHashImps = options.imps;
+    const ok = handleImportText(options.imps);
+    if (!ok) {
+      uni.showModal({ title: "导入失败", content: "二维码数据无效，请让对方重新生成", showCancel: false });
+    }
+    // #ifdef H5
+    const hash = window.location.hash || "";
+    const qi = hash.indexOf("?");
+    if (qi >= 0) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + hash.slice(0, qi));
+    }
+    // #endif
+  }
+  // #ifdef H5
+  // 多张码：扫第二张起是新的 hash 链接，页面不会重新 onLoad，改为监听 hashchange
+  window.addEventListener("hashchange", consumeHashImps);
+  // #endif
+});
+
+onUnload(() => {
+  // #ifdef H5
+  window.removeEventListener("hashchange", consumeHashImps);
+  // #endif
+  resetChunkSession();
 });
 
 // 安卓 App 直达码（suishouji://import?d=...）唤起后：App.vue 暂存数据码并切到本页，这里消费
@@ -1581,14 +1707,43 @@ onShow(() => {
   color: var(--c-primary);
 }
 .qr-img {
-  width: 560rpx;
-  height: 560rpx;
+  width: 460rpx;
+  height: 460rpx;
   background: var(--c-qr-bg);
 }
 .qr-canvas {
-  width: 560rpx;
-  height: 560rpx;
+  width: 460rpx;
+  height: 460rpx;
   background: var(--c-qr-bg);
+}
+.qr-pager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 20rpx 0 8rpx;
+}
+.qr-pager-btn {
+  padding: 12rpx 28rpx;
+  border-radius: 99rpx;
+  background: var(--c-pill);
+  border: 1rpx solid var(--c-pill-line);
+}
+.qr-pager-btn-off {
+  opacity: 0.35;
+}
+.qr-pager-text {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--c-primary);
+}
+.qr-pager-idx {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--c-ink);
 }
 .qr-stat {
   display: block;

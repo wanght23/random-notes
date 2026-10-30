@@ -1,14 +1,22 @@
 // 二维码导入导出：紧凑数据码的编解码（纯 JS，App/H5/小程序通用，无平台 API 依赖）
 //
-// 数据码结构（UTF-8 文本 → base64url 编码，全 ASCII，便于放进二维码与链接）：
+// 数据码结构（UTF-8 文本 → base64url 编码，全 ASCII，便于放进二维码与链接）
+// ===================== 换肤说明见 common/theme.js =====================
+//
+// 单张码（SJQ1）：
 //   SJQ1                      ← 格式标识（版本 1）
 //   2026-08                   ← 所属月份
 //   M:我|老婆                  ← 记账人表（| 分隔，按出现顺序编号）
-//   10,e,25,1,餐饮             ← 账单行：日,类型(e支出/i收入),金额,记账人序号,备注(取剩余部分，可含逗号)
-//   11,i,8000,0,工资
+//   10,e,25,1,餐饮             ← 账单行：日,类型(e支出/i收入),金额,记账人序号,备注
 //
-// 导入链接格式：https://站点/#/pages/mine/mine?imps=<数据码>
-// 对方用手机相机/微信扫码即可打开应用并自动弹出合并确认（详见 docs/2026-09-06-iPhone安装-H5添加主屏幕方案.md）
+// 分片码（SJQ2，账本较大时自动拆分）：
+//   SJQ2
+//   2026-08
+//   1|3                       ← 第 1 张 / 共 3 张
+//   M:我|老婆
+//   10,e,25,1,餐饮
+//
+// 扫描端按「月份+总片数」把多张码拼回一份完整账本，再走统一合并流程。
 
 // 生成二维码链接时使用的站点地址（部署到其他域名时改这里）
 export const QR_IMPORT_BASE = "https://suishouji-74e.pages.dev/";
@@ -19,6 +27,13 @@ export const APP_SCHEME = "suishouji";
 // 数据码长度阈值：超过 WARN 提示扫码吃力；超过 MAX 二维码装不下，引导改用文件/剪贴板
 export const QR_PAYLOAD_WARN = 1500;
 export const QR_PAYLOAD_MAX = 2600;
+
+// 单张二维码的最大笔数：实测 25 笔 ≈ 89 模块（手机上每模块 3.5px，好扫）；
+// 超过 50 笔模块数 125、每模块不足 2.5px，安卓扫码器会缩小取景框导致扫不动。
+// 大账本按此上限自动拆成多张码（分片），逐张扫完自动合并。
+export const QR_CHUNK_ROWS = 25;
+// 分片编号格式：SJQ2 / 月份 / 分片i / 总数n / 记账人表 / 账单行
+const CHUNK_TAG = "SJQ2";
 
 function round2(n) {
   return Math.round(n * 100) / 100;
@@ -147,7 +162,53 @@ export function encodeMonthPayload(month, rows) {
   return bytesToBase64Url(utf8Encode(lines.join("\n")));
 }
 
-// 解码数据码 → { month, rows }；rows 结构与 parseEntriesCSV 输出一致，可直接走导入合并流程
+// 把该月账单编码为若干张数据码（每张 ≤QR_CHUNK_ROWS 笔，保证二维码模块数够少、好扫）
+// 返回 [{ index, total, rows, payload }]；单张装得下时 total=1（仍用 SJQ1 格式，兼容旧版导入）
+export function encodeMonthChunks(month, rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (!list.length) return [];
+  const size = Math.max(1, QR_CHUNK_ROWS);
+  const groups = [];
+  for (let i = 0; i < list.length; i += size) groups.push(list.slice(i, i + size));
+  if (groups.length === 1) {
+    return [{ index: 1, total: 1, rows: groups[0], payload: encodeMonthPayload(month, groups[0]) }];
+  }
+  return groups.map((group, i) => ({
+    index: i + 1,
+    total: groups.length,
+    rows: group,
+    payload: encodeChunkPayload(month, i + 1, groups.length, group),
+  }));
+}
+
+// 分片数据码编码（SJQ2）：单张内容小、二维码版本低
+export function encodeChunkPayload(month, index, total, rows) {
+  const memberNames = [];
+  const body = [];
+  for (const r of rows) {
+    const name = r.member || "";
+    let idx = "";
+    if (name) {
+      let i = memberNames.indexOf(name);
+      if (i < 0) {
+        memberNames.push(name);
+        i = memberNames.length - 1;
+      }
+      idx = String(i);
+    }
+    const day = String(r.date || r.entryDate || "").slice(8, 10);
+    const type = r.type === "income" ? "i" : "e";
+    // 金额去掉无意义尾零（31.5 而非 31.50），进一步压缩体积
+    const amt = String(Number(round2(Number(r.amount) || 0)));
+    const note = String(r.note == null ? "" : r.note).replace(/[\r\n|]/g, " ");
+    body.push([day, type, amt, idx, note].join(","));
+  }
+  const lines = [CHUNK_TAG, month, `${index}|${total}`, "M:" + memberNames.join("|")].concat(body);
+  return bytesToBase64Url(utf8Encode(lines.join("\n")));
+}
+
+// 解码数据码：自动识别单张（SJQ1）与分片（SJQ2）
+// 返回 { month, rows, chunk: {index,total} | null }
 export function decodeMonthPayload(payload) {
   let text;
   try {
@@ -156,7 +217,9 @@ export function decodeMonthPayload(payload) {
     return null;
   }
   const lines = text.split("\n");
-  if (lines.length < 3 || lines[0].trim() !== "SJQ1") return null;
+  const tag = lines.length ? lines[0].trim() : "";
+  if (tag !== "SJQ1" && tag !== CHUNK_TAG) return null;
+  if (lines.length < 3) return null;
   const month = lines[1].trim();
   if (!/^\d{4}-\d{2}$/.test(month)) return null;
   // 当月真实天数：拦截 2026-02-31 这类非法日期行（否则落库后日历页永远不显示）
@@ -164,9 +227,21 @@ export function decodeMonthPayload(payload) {
   const mm = Number(month.slice(5, 7));
   if (!(mm >= 1 && mm <= 12)) return null;
   const maxDay = new Date(yy, mm, 0).getDate();
-  const members = lines[2].indexOf("M:") === 0 ? lines[2].slice(2).split("|").filter((x) => x !== "") : [];
+  // SJQ2 第 3 行是 "分片号|总片数"，SJQ1 第 3 行是记账人表
+  let chunk = null;
+  let memberLine = lines[2];
+  let bodyStart = 3;
+  if (tag === CHUNK_TAG) {
+    const m = lines[2].match(/^(\d+)\|(\d+)$/);
+    if (!m) return null;
+    chunk = { index: Number(m[1]), total: Number(m[2]) };
+    if (!(chunk.index >= 1 && chunk.total >= 1 && chunk.index <= chunk.total)) return null;
+    memberLine = lines[3] || "";
+    bodyStart = 4;
+  }
+  const members = memberLine.indexOf("M:") === 0 ? memberLine.slice(2).split("|").filter((x) => x !== "") : [];
   const rows = [];
-  for (let i = 3; i < lines.length; i++) {
+  for (let i = bodyStart; i < lines.length; i++) {
     const line = lines[i];
     if (!line) continue;
     const parts = line.split(",");
@@ -187,7 +262,7 @@ export function decodeMonthPayload(payload) {
     });
   }
   if (!rows.length) return null;
-  return { month, rows };
+  return { month, rows, chunk };
 }
 
 // 从扫码/粘贴的文本中提取数据码：支持 完整链接 / App 直达码 / 裸数据码 / 带壳文本

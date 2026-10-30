@@ -266,6 +266,9 @@
           <text class="field-tip">
             安卓 App 直达：对方手机上已安装随手记 APK 时选用本模式，用「相机」扫码 → 直接唤起 App 并弹出合并确认。注意：微信不支持自定义跳转，请用系统相机扫；对方需使用最新版 APK。
           </text>
+          <text class="field-tip">
+            扫不动怎么办：相机贴太近会超出扫码框、拉远又会虚焦。可以先用系统相机/微信「扫一扫」识别本码（能直接打开链接），或在安卓端把码截图后点扫码页右上角「相册」选图识别。
+          </text>
         </scroll-view>
         <view class="save-btn" hover-class="btn-pressed" @click="copyQrLink">
           <text class="save-btn-text">
@@ -651,19 +654,22 @@ function drawQr() {
 // #ifdef H5
 function drawQrToImage(qr, count) {
   const modules = count + 8; // 四周各留 4 模块静区
-  const px = Math.min(1024, modules * 12);
+  // 关键：每个模块必须是整数像素。非整数 cell 会让相邻模块宽度差 1px，
+  // 屏幕上再缩放渲染就出现灰边/发虚，扫码器容易判定失败。
+  const cell = Math.max(3, Math.floor(1024 / modules));
+  const px = cell * modules;
   const canvas = document.createElement("canvas");
   canvas.width = px;
   canvas.height = px;
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, px, px);
   ctx.fillStyle = "#000000";
-  const cell = px / modules;
   for (let r = 0; r < count; r++) {
     for (let c = 0; c < count; c++) {
       if (qr.isDark(r, c)) {
-        ctx.fillRect(Math.floor((c + 4) * cell), Math.floor((r + 4) * cell), Math.ceil(cell), Math.ceil(cell));
+        ctx.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
       }
     }
   }
@@ -673,9 +679,12 @@ function drawQrToImage(qr, count) {
 
 // #ifndef H5
 function drawQrToCanvas(qr, count) {
-  const size = uni.upx2px(560);
+  // 内部绘制尺寸与 CSS 显示尺寸保持一致（避免画布被拉伸插值导致发虚）
+  const size = uni.upx2px(640);
   const modules = count + 8;
-  const cell = size / modules;
+  const cell = Math.max(2, Math.floor(size / modules));
+  const drawn = cell * modules;
+  const offset = Math.floor((size - drawn) / 2); // 余量居中，四周白边更均匀
   const ctx = uni.createCanvasContext("qrCanvas", getCurrentInstance());
   ctx.setFillStyle("#FFFFFF");
   ctx.fillRect(0, 0, size, size);
@@ -683,7 +692,7 @@ function drawQrToCanvas(qr, count) {
   for (let r = 0; r < count; r++) {
     for (let c = 0; c < count; c++) {
       if (qr.isDark(r, c)) {
-        ctx.fillRect((c + 4) * cell, (r + 4) * cell, Math.ceil(cell), Math.ceil(cell));
+        ctx.fillRect(offset + (c + 4) * cell, offset + (r + 4) * cell, cell, cell);
       }
     }
   }
@@ -1707,13 +1716,14 @@ onShow(() => {
   color: var(--c-primary);
 }
 .qr-img {
-  width: 460rpx;
-  height: 460rpx;
+  width: 100%;
+  max-width: 640rpx;
+  height: auto;
   background: var(--c-qr-bg);
 }
 .qr-canvas {
-  width: 460rpx;
-  height: 460rpx;
+  width: 640rpx;
+  height: 640rpx;
   background: var(--c-qr-bg);
 }
 .qr-pager {

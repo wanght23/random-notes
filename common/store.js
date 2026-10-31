@@ -26,14 +26,19 @@ function sortEntriesDesc(arr) {
   return arr;
 }
 
+// 统计口径：按"分"做整数累加再转回元，避免 86 笔浮点累加出现
+// 6374.700000000001 这类尾数（显示层 fmtMoney 已兜底，这里从源头保证准确）
 function calcStats(entries) {
-  let expense = 0;
-  let income = 0;
+  let expenseCents = 0;
+  let incomeCents = 0;
   for (const e of entries) {
-    if (e.type === "expense") expense += e.amount;
-    else income += e.amount;
+    const cents = Math.round(e.amount * 100);
+    if (e.type === "expense") expenseCents += cents;
+    else incomeCents += cents;
   }
-  return { expense, income, balance: income - expense };
+  const expense = expenseCents / 100;
+  const income = incomeCents / 100;
+  return { expense, income, balance: Math.round((income - expense) * 100) / 100 };
 }
 
 // 默认种子数据：家庭成员、分类、账户（与 Expo 版 schema.ts 一致）

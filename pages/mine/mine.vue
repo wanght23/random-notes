@@ -601,8 +601,13 @@ function doExportQr() {
     uni.showModal({ title: "提示", content: `${fullMonthLabel(month)}没有账单可导出`, showCancel: false });
     return;
   }
-  // 按每张 ≤QR_CHUNK_ROWS 笔拆分，保证单张二维码模块数够少（手机上每模块足够大才好扫）
-  const chunks = encodeMonthChunks(month, rows);
+  // 单张优先：autoZoom 关闭后相机按真实距离取景即可识别，不再按笔数强制拆分。
+  // 仅当整月数据超出单张容量（约 95 笔）时才自动拆成多张兜底。
+  const single = encodeMonthPayload(month, rows);
+  const chunks =
+    single.length <= QR_PAYLOAD_MAX
+      ? [{ index: 1, total: 1, rows, payload: single }]
+      : encodeMonthChunks(month, rows);
   if (!chunks.length) return;
   const tooBig = chunks.some((c) => c.payload.length > QR_PAYLOAD_MAX);
   if (tooBig) {

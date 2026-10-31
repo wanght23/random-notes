@@ -1,6 +1,11 @@
 // 通用格式化工具（与 Expo 版 utils/format.ts 一致）
+// 注意：不能用 toLocaleString(n, {fractionDigits}) —— 部分安卓 WebView 的 Intl
+// 实现不完整会忽略小数位参数，把浮点尾数（如 6374.700000000001）原样显示出来。
 export function fmtMoney(n) {
-  return Number(n || 0).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const sign = v < 0 ? "-" : "";
+  const [int, dec] = Math.abs(v).toFixed(2).split(".");
+  return sign + int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + dec;
 }
 
 export function today() {

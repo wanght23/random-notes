@@ -122,7 +122,7 @@ import { computed, reactive, ref } from "vue";
 import GradientIcon from "@/components/GradientIcon.vue";
 import TransferSheet from "@/components/TransferSheet.vue";
 import { useBookkeeping } from "@/common/store";
-import { fmtMoney } from "@/common/format";
+import { fmtMoney, round2 } from "@/common/format";
 import { ACCOUNT_TYPE_COLORS, skinClass } from "@/common/theme";
 
 const s = useBookkeeping();
@@ -163,7 +163,7 @@ function saveAccount() {
     uni.showModal({ title: "提示", content: "请输入账户名称", showCancel: false });
     return;
   }
-  const bal = parseFloat(editForm.balance) || 0;
+  const bal = round2(parseFloat(editForm.balance) || 0);
   if (editForm.id) {
     // 编辑：保留原颜色（图标样式由类型决定，颜色仅作存档）
     const acc = s.accounts.find((a) => a.id === editForm.id);

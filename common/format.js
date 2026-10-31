@@ -8,6 +8,11 @@ export function fmtMoney(n) {
   return sign + int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + dec;
 }
 
+// 金额统一保留两位小数（输入框/导入/远程数据的落库口径）
+export function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
 export function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

@@ -314,15 +314,15 @@ export const store = reactive({
         }
       }
     }
-    // 总预算：远端有而本机没设的月份，补上
+    // 总预算：远端有而本机没设的月份，补上（远端值统一按两位精度归一）
     for (const m of Object.keys(remote.totalBudgets || {})) {
-      if (!this.totalBudgets[m]) this.totalBudgets[m] = remote.totalBudgets[m];
+      if (!this.totalBudgets[m]) this.totalBudgets[m] = round2(remote.totalBudgets[m]);
     }
     // 旧版分类预算：重映射分类 id 后并入
     for (const b of remote.budgets || []) {
       const cid = remap.categories.get(b.categoryId);
       if (cid !== undefined && !this.budgets.some((l) => l.id === b.id)) {
-        this.budgets.push({ ...b, categoryId: cid });
+        this.budgets.push({ ...b, amount: round2(b.amount), categoryId: cid });
       }
     }
     let addedEntries = 0;
@@ -453,11 +453,12 @@ export const store = reactive({
 
   /* ---------- 预算 ---------- */
   saveBudget(categoryId, amount) {
+    const amt = round2(amount);
     const existing = this.budgets.find((b) => b.categoryId === categoryId && b.month === this.currentMonth);
     if (existing) {
-      existing.amount = amount;
+      existing.amount = amt;
     } else {
-      this.budgets.push({ id: nextId(this.budgets), categoryId, amount, month: this.currentMonth });
+      this.budgets.push({ id: nextId(this.budgets), categoryId, amount: amt, month: this.currentMonth });
     }
     this.save();
   },
@@ -468,7 +469,7 @@ export const store = reactive({
   },
 
   setTotalBudget(amount) {
-    this.totalBudgets[this.currentMonth] = amount;
+    this.totalBudgets[this.currentMonth] = round2(amount);
     this.save();
   },
 

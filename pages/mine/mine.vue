@@ -235,7 +235,7 @@
           </view>
         </view>
         <scroll-view scroll-y class="sheet-scroll">
-          <view class="qr-wrap">
+          <view class="qr-wrap" @click="toggleQrZoom">
             <image v-if="qrImage" class="qr-img" :src="qrImage" mode="widthFix" />
             <canvas v-else canvas-id="qrCanvas" id="qrCanvas" class="qr-canvas" />
           </view>
@@ -256,8 +256,9 @@
           <text class="qr-stat">
             {{ qrStat.count }} 笔 · 支出 ¥{{ fmtMoney(qrStat.expense) }} · 收入 ¥{{ fmtMoney(qrStat.income) }}
           </text>
+          <text class="qr-hint">点一下二维码可全屏放大，对方更容易扫上</text>
           <text v-if="qrChunks.length > 1" class="qr-warn">
-            本月账目较多，已拆成 {{ qrChunks.length }} 张码（每张更好扫）。请让对方用「导入账本 → 扫二维码导入」逐张扫完，全部会合并到同一份账本。
+            本月账目较多，已拆成 {{ qrChunks.length }} 张码（每张更好扫）。请让对方用「相机」或「微信扫一扫」逐张扫完，全部会合并到同一份账本。
           </text>
           <text v-else-if="qrTooLarge" class="qr-warn">内容较多，扫码时请调高屏幕亮度、手机靠近一些</text>
           <text class="field-tip">
@@ -339,6 +340,67 @@
         </view>
       </view>
     </view>
+
+    <!-- 二维码全屏放大（扫码时码占满屏幕，更容易对上焦） -->
+    <view v-if="qrZoom && qrOpen && qrImage" class="qr-full" @click="qrZoom = false">
+      <image class="qr-full-img" :src="qrImage" mode="widthFix" />
+      <text class="qr-full-tip">点击任意处退出 · 请对方全屏亮度调到最高来扫</text>
+    </view>
+
+    <!-- 粘贴导入弹层（自定义，长文本也能点确定） -->
+    <view v-if="pasteOpen" class="overlay">
+      <view class="backdrop" @click="pasteOpen = false" />
+      <view class="sheet paste-sheet">
+        <view class="sheet-head">
+          <text class="log-title">粘贴导入内容</text>
+          <view class="close-btn" hover-class="close-btn-pressed" @click="pasteOpen = false">
+            <text class="close-icon">×</text>
+          </view>
+        </view>
+        <textarea
+          class="paste-area"
+          placeholder="粘贴 CSV 文本、二维码链接或数据码"
+          placeholder-class="paste-ph"
+          :value="pasteText"
+          :maxlength="-1"
+          :auto-height="false"
+          :show-confirm-bar="false"
+          @input="pasteText = $event.detail.value"
+        />
+        <view class="paste-meta">
+          <text class="paste-count">{{ pasteText.length }} 字符</text>
+          <text class="paste-hint">内容多可在框内上下滚动</text>
+        </view>
+        <view class="paste-actions">
+          <view class="secondary-btn paste-btn" hover-class="btn-pressed" @click="pasteOpen = false">
+            <text class="secondary-btn-text">取消</text>
+          </view>
+          <view class="save-btn paste-btn" hover-class="btn-pressed" @click="confirmPaste">
+            <text class="save-btn-text">确定</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 网页版摄像头扫码弹层（H5 专用，video 运行时动态创建） -->
+    <view v-if="webScanOpen" class="overlay">
+      <view class="backdrop" @click="stopWebScan" />
+      <view class="sheet scan-sheet">
+        <view class="sheet-head">
+          <text class="log-title">扫二维码</text>
+          <view class="close-btn" hover-class="close-btn-pressed" @click="stopWebScan">
+            <text class="close-icon">×</text>
+          </view>
+        </view>
+        <view id="web-scan-host" class="scan-stage">
+          <view class="scan-frame" />
+        </view>
+        <text class="field-tip">{{ webScanTip }}</text>
+        <view class="secondary-btn" hover-class="btn-pressed" @click="stopWebScan">
+          <text class="secondary-btn-text">关闭扫码</text>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -352,7 +414,6 @@ import { useBookkeeping } from "@/common/store";
 import { FAMILY_COLORS, RELATIONS, skinClass, skinName } from "@/common/theme";
 import { entriesToCSV, parseEntriesCSV, today, fmtMoney } from "@/common/format";
 import {
-  encodeMonthPayload,
   encodeMonthChunks,
   decodeMonthPayload,
   extractPayload,
@@ -572,6 +633,17 @@ let qrPayload = ""; // 当前待导出的数据码（切换模式时复用）
 // 大账本拆分成多张码：qrChunks 存每张的数据码，qrChunkIdx 是当前展示第几张
 const qrChunks = ref([]);
 const qrChunkIdx = ref(0);
+const qrZoom = ref(false); // 二维码全屏放大（屏摄扫码更易对上焦）
+
+function toggleQrZoom() {
+  if (!qrImage.value) return; // App 端走 canvas，不支持全屏放大
+  qrZoom.value = !qrZoom.value;
+}
+
+// 关闭二维码面板时一并退出全屏放大，避免下次打开还停在大图
+watch(qrOpen, (v) => {
+  if (!v) qrZoom.value = false;
+});
 
 function applyQrMode() {
   const p = qrChunks.value.length ? qrChunks.value[qrChunkIdx.value].payload : qrPayload;
@@ -601,13 +673,10 @@ function doExportQr() {
     uni.showModal({ title: "提示", content: `${fullMonthLabel(month)}没有账单可导出`, showCancel: false });
     return;
   }
-  // 单张优先：autoZoom 关闭后相机按真实距离取景即可识别，不再按笔数强制拆分。
-  // 仅当整月数据超出单张容量（约 95 笔）时才自动拆成多张兜底。
-  const single = encodeMonthPayload(month, rows);
-  const chunks =
-    single.length <= QR_PAYLOAD_MAX
-      ? [{ index: 1, total: 1, rows, payload: single }]
-      : encodeMonthChunks(month, rows);
+  // 主动按笔数拆片：实测单张超过约 30 笔时模块数 >97，屏摄后每模块不足 3px，
+  // 安卓手机（尤其屏摄网页版）很难扫上。改为每张 ≤ QR_CHUNK_ROWS(25) 笔，
+  // 模块数约 89、每模块约 3.5px，配合全屏放大可稳定识别。
+  const chunks = encodeMonthChunks(month, rows);
   if (!chunks.length) return;
   const tooBig = chunks.some((c) => c.payload.length > QR_PAYLOAD_MAX);
   if (tooBig) {
@@ -816,17 +885,11 @@ function importCSV() {
   // #endif
   // #ifndef APP-PLUS || MP-WEIXIN
   uni.showActionSheet({
-    itemList: ["选择 CSV 文件", "从剪贴板粘贴（文本/二维码链接）", "扫码导入说明"],
+    itemList: ["扫二维码（相机）", "选择 CSV 文件", "从剪贴板粘贴（文本/二维码链接）"],
     success: (res) => {
-      if (res.tapIndex === 0) pickCSVFile();
-      else if (res.tapIndex === 1) pasteCSV();
-      else
-        uni.showModal({
-          title: "扫码导入",
-          content:
-            "让对方打开「随手记 → 导出账本 → 生成二维码」，用本机相机或微信扫一扫那个二维码，链接会自动打开本应用并弹出合并确认。\n账目较多时对方会生成多张码，逐张扫完自动合并。\n也可让对方复制二维码链接发给你，粘贴到这里导入。",
-          showCancel: false,
-        });
+      if (res.tapIndex === 0) startWebScan();
+      else if (res.tapIndex === 1) pickCSVFile();
+      else pasteCSV();
     },
   });
   // #endif
@@ -943,15 +1006,156 @@ function pickCSVFile() {
   input.click();
 }
 
+// 粘贴导入：改用自定义弹层。原 uni.showModal({editable}) 在文本很长时会把
+// 输入框撑高、把按钮挤出屏幕，导致无法点击「确定」。
+const pasteOpen = ref(false);
+const pasteText = ref("");
+
 function pasteCSV() {
-  uni.showModal({
-    title: "粘贴导入内容",
-    editable: true,
-    placeholderText: "粘贴 CSV 文本、二维码链接或数据码",
-    success: (res) => {
-      if (res.confirm && res.content) mergeCSV(res.content);
-    },
+  pasteText.value = "";
+  pasteOpen.value = true;
+}
+
+function confirmPaste() {
+  const text = pasteText.value;
+  if (!text || !text.trim()) {
+    uni.showToast({ title: "请先粘贴内容", icon: "none" });
+    return;
+  }
+  pasteOpen.value = false;
+  mergeCSV(text);
+}
+
+/* ---------- 网页版（H5）摄像头扫码 ---------- */
+const webScanOpen = ref(false);
+const webScanTip = ref("");
+let scanStream = null;
+let scanRaf = null;
+let scanVideoEl = null;
+let jsqrLoading = null;
+
+// 动态加载 jsQR：放在 static/vendor，避免打包器处理 UMD 的差异
+function loadJsQR() {
+  if (typeof window !== "undefined" && window.jsQR) return Promise.resolve(window.jsQR);
+  if (jsqrLoading) return jsqrLoading;
+  jsqrLoading = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "/static/vendor/jsqr.js";
+    s.onload = () => (window.jsQR ? resolve(window.jsQR) : reject(new Error("jsQR 加载异常")));
+    s.onerror = () => reject(new Error("jsQR 加载失败"));
+    document.head.appendChild(s);
   });
+  return jsqrLoading;
+}
+
+async function startWebScan() {
+  // #ifdef H5
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    uni.showModal({
+      title: "无法使用摄像头",
+      content:
+        "当前浏览器不支持调用摄像头。请用手机系统相机或微信「扫一扫」直接扫对方屏幕上的二维码（会打开网页版自动导入），也可以让对方复制二维码链接发给你，用「从剪贴板粘贴」导入。",
+      showCancel: false,
+    });
+    return;
+  }
+  webScanOpen.value = true;
+  webScanTip.value = "正在启动摄像头…";
+  await nextTick();
+  const host = document.getElementById("web-scan-host");
+  if (!host) return;
+  try {
+    // 某些环境（无摄像头、浏览器限制）getUserMedia 会一直挂起不 reject，
+    // 必须加超时，否则界面永久卡在「正在启动摄像头…」。
+    const stream = await Promise.race([
+      navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("__TIMEOUT__")), 8000)),
+    ]);
+    scanStream = stream;
+    const video = document.createElement("video");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.muted = true;
+    video.autoplay = true;
+    video.style.cssText = "position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;";
+    host.appendChild(video);
+    scanVideoEl = video;
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    const jsQR = await loadJsQR();
+    webScanTip.value = "把二维码放进框内，保持稳定即可自动识别";
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const tick = () => {
+      if (!webScanOpen.value || !scanVideoEl) return;
+      try {
+        const v = scanVideoEl;
+        if (v.readyState === v.HAVE_ENOUGH_DATA) {
+          const w = v.videoWidth, h = v.videoHeight;
+          if (w && h) {
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(v, 0, 0, w, h);
+            const img = ctx.getImageData(0, 0, w, h);
+            const code = jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+            if (code && code.data) {
+              const text = code.data;
+              stopWebScan();
+              if (!handleImportText(text)) {
+                uni.showModal({
+                  title: "无法识别",
+                  content: "这个二维码不是随手记的账本码。",
+                  showCancel: false,
+                });
+              }
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+      scanRaf = requestAnimationFrame(tick);
+    };
+    scanRaf = requestAnimationFrame(tick);
+  } catch (e) {
+    stopWebScan();
+    const msg = String((e && e.message) || e);
+    uni.showModal({
+      title: "无法打开摄像头",
+      content: /__TIMEOUT__/.test(msg)
+        ? "摄像头启动超时（设备可能没有可用摄像头）。请用手机系统相机或微信「扫一扫」直接扫对方屏幕上的二维码，或改用「从剪贴板粘贴」。"
+        : /NotAllowed|Permission|denied/i.test(msg)
+          ? "摄像头权限被拒绝。请在浏览器地址栏允许摄像头权限后重试，或改用「从剪贴板粘贴」。"
+          : "当前环境无法调用摄像头（微信内置浏览器可能限制）。请用手机系统相机或微信「扫一扫」直接扫对方屏幕上的二维码，或改用「从剪贴板粘贴」。",
+      showCancel: false,
+    });
+  }
+  // #endif
+  // #ifndef H5
+  uni.showToast({ title: "当前端请用相机扫码", icon: "none" });
+  // #endif
+}
+
+function stopWebScan() {
+  webScanOpen.value = false;
+  if (scanRaf) {
+    try { cancelAnimationFrame(scanRaf); } catch (e) {}
+    scanRaf = null;
+  }
+  if (scanStream) {
+    try { scanStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    scanStream = null;
+  }
+  if (scanVideoEl) {
+    try {
+      scanVideoEl.pause();
+      scanVideoEl.srcObject = null;
+      scanVideoEl.remove();
+    } catch (e) {}
+    scanVideoEl = null;
+  }
 }
 
 // 多张码分片暂存：{ month|total -> { rows: [], got: Set(分片号) } }
@@ -1138,6 +1342,7 @@ onUnload(() => {
   // #ifdef H5
   window.removeEventListener("hashchange", consumeHashImps);
   // #endif
+  stopWebScan(); // 离开页面务必释放摄像头
   resetChunkSession();
 });
 
@@ -1690,6 +1895,105 @@ onShow(() => {
   line-height: 34rpx;
   display: block;
 }
+
+/* ===== 粘贴导入弹层（长文本可用） ===== */
+.paste-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 84vh;
+}
+.paste-area {
+  width: 100%;
+  box-sizing: border-box;
+  height: 340rpx;
+  max-height: 44vh;
+  background: var(--c-input);
+  border: 1rpx solid var(--c-input-line);
+  border-radius: 24rpx;
+  padding: 24rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--c-ink);
+}
+.paste-ph {
+  color: var(--c-ink3);
+}
+.paste-meta {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14rpx 4rpx 0;
+}
+.paste-count {
+  font-size: 22rpx;
+  color: var(--c-ink3);
+}
+.paste-hint {
+  font-size: 22rpx;
+  color: var(--c-ink3);
+}
+.paste-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;
+  margin-top: 24rpx;
+}
+.paste-btn {
+  flex: 1;
+}
+
+/* ===== 网页版摄像头扫码 ===== */
+.scan-sheet {
+  max-height: 88vh;
+}
+.scan-stage {
+  position: relative;
+  width: 100%;
+  height: 560rpx;
+  background: #000000;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+.scan-frame {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 400rpx;
+  height: 400rpx;
+  margin-left: -200rpx;
+  margin-top: -200rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.9);
+  border-radius: 24rpx;
+  box-shadow: 0 0 0 3000rpx rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+/* ===== 二维码全屏放大 ===== */
+.qr-full {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+}
+.qr-full-img {
+  width: 94vw;
+  max-width: 94vw;
+}
+.qr-full-tip {
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: #8a84a3;
+}
 .month-item {
   display: flex;
   flex-direction: row;
@@ -1818,6 +2122,13 @@ onShow(() => {
   text-align: center;
   font-size: 24rpx;
   color: var(--c-ink2);
+  margin-bottom: 12rpx;
+}
+.qr-hint {
+  display: block;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--c-ink3);
   margin-bottom: 12rpx;
 }
 .qr-warn {
